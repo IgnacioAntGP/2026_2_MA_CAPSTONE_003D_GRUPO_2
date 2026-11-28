@@ -2,6 +2,7 @@ import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 import {  IonContent, 
           IonHeader, 
           IonTitle, 
@@ -215,16 +216,18 @@ export class GestionAyudantiaPage implements OnInit {
 
     this.errorGestion = null;
     this.finalizando = true;
-    this.ayudantiaService.resolverSolicitud(this.idSolicitud).subscribe({
+    this.ayudantiaService.resolverSolicitud(this.idSolicitud).pipe(
+      finalize(() => {
+        this.finalizando = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
       next: () => {
         this.estadoAyudantia = 'FINALIZADA';
-        this.finalizando = false;
       },
       error: (err) => {
         console.error('Error al finalizar la ayudantía:', err);
         this.errorGestion = this.mensajeError(err, 'No se pudo finalizar la ayudantía.');
-        this.finalizando = false;
-        this.cdr.detectChanges();
       }
     });
   }
