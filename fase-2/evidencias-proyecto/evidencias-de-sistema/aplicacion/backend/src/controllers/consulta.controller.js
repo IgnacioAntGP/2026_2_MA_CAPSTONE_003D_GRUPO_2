@@ -1,6 +1,16 @@
 const consultaAdapter = require('../adapters/consulta.adapter');
 
 class ConsultaController {
+  async validarPropietario(id_consulta, id_usuario) {
+    const consulta = await consultaAdapter.obtenerPorId(id_consulta);
+
+    if (Number(consulta.id_usuario) !== Number(id_usuario)) {
+      const error = new Error('Solo quien publicó la consulta puede modificarla.');
+      error.statusCode = 403;
+      throw error;
+    }
+  }
+
   async listarComunidad(req, res) {
     try {
       const data = await consultaAdapter.obtenerTodas();
@@ -86,26 +96,28 @@ class ConsultaController {
     }
 
     try {
+      await this.validarPropietario(id_consulta, req.user.id_usuario);
       const data = await consultaAdapter.actualizar(id_consulta, { titulo, id_asignatura, descripcion });
       return res.status(200).json({
         mensaje: 'Publicación actualizada correctamente.',
         consulta: data
       });
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      return res.status(err.statusCode || 500).json({ error: err.message });
     }
   }
 
   async desactivar(req, res) {
     const { id_consulta } = req.params;
     try {
+      await this.validarPropietario(id_consulta, req.user.id_usuario);
       const data = await consultaAdapter.desactivar(id_consulta);
       return res.status(200).json({
         mensaje: 'Publicación desactivada correctamente.',
         consulta: data
       });
     } catch (err) {
-      return res.status(500).json({ error: err.message });
+      return res.status(err.statusCode || 500).json({ error: err.message });
     }
   }
 }
