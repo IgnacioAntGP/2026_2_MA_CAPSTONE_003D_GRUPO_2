@@ -12,6 +12,7 @@ import {
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { TicketService } from '../../../core/services/ConsultaService';
+import { LoginService } from '../../../core/services/LoginService';
 import { Consulta } from '../../../models/IConsulta';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
 
@@ -46,9 +47,15 @@ export class EditarPublicacionPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private ticketService: TicketService,
+    private loginService: LoginService,
     private router: Router,
     private cdr: ChangeDetectorRef
   ) { }
+
+  get esPropietario(): boolean {
+    return !!this.consulta &&
+      Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario();
+  }
 
   ngOnInit() {
 
@@ -105,6 +112,9 @@ export class EditarPublicacionPage implements OnInit {
   }
 
   guardarCambios() {
+    if (!this.esPropietario) {
+      return;
+    }
 
     if (
       !this.titulo.trim() ||

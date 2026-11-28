@@ -33,6 +33,7 @@
     @if (consulta) {
 
       <main class="page-content">
+        @if (esPropietario) {
 
         <!-- RESUMEN DE LA CONSULTA -->
         <ion-card class="consulta-resumen">
@@ -187,6 +188,20 @@
           }
 
         </section>
+        } @else {
+          <section class="page-card">
+            <h2>No puedes solicitar ayudante para esta consulta</h2>
+            <p>Solo quien publicó la consulta puede solicitar una ayudantía.</p>
+            <ion-button
+              class="secondary-button"
+              type="button"
+              fill="outline"
+              [routerLink]="['/detalle-consulta', idConsulta]"
+            >
+              Volver a la consulta
+            </ion-button>
+          </section>
+        }
 
       </main>
 

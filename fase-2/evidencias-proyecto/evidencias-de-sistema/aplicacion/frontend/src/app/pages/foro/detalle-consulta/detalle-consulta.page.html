@@ -51,30 +51,32 @@
           </div>
 
           <!-- ACCIONES DEL AUTOR -->
-          <div class="autor-actions">
-            <ion-button
-              class="edit-button"
-              type="button"
-              fill="outline"
-              size="small"
-              [routerLink]="[
-                  '/editar-publicacion',
-                  consulta.id_consulta
-                ]"
-            >
-              Editar
-            </ion-button>
+          @if (idUsuarioActual === consulta.id_usuario) {
+            <div class="autor-actions">
+              <ion-button
+                class="edit-button"
+                type="button"
+                fill="outline"
+                size="small"
+                [routerLink]="[
+                    '/editar-publicacion',
+                    consulta.id_consulta
+                  ]"
+              >
+                Editar
+              </ion-button>
 
-            <ion-button
-              class="delete-button"
-              type="button"
-              fill="outline"
-              size="small"
-              (click)="eliminarPublicacion()"
-            >
-              Eliminar
-            </ion-button>
-          </div>
+              <ion-button
+                class="delete-button"
+                type="button"
+                fill="outline"
+                size="small"
+                (click)="eliminarPublicacion()"
+              >
+                Eliminar
+              </ion-button>
+            </div>
+          }
         </ion-card-content>
       </ion-card>
 
@@ -151,31 +153,33 @@
       </ion-card>
 
       <!-- SOLICITAR AYUDANTE -->
-      <ion-card class="ayudantia-card">
-        <ion-card-content>
-          <div class="ayudantia-info">
-            <span class="ayudantia-label"> Apoyo personalizado </span>
+      @if (idUsuarioActual === consulta.id_usuario) {
+        <ion-card class="ayudantia-card">
+          <ion-card-content>
+            <div class="ayudantia-info">
+              <span class="ayudantia-label"> Apoyo personalizado </span>
 
-            <h2>¿Necesitas ayuda más personalizada?</h2>
+              <h2>¿Necesitas ayuda más personalizada?</h2>
 
-            <p>
-              Si las respuestas de la comunidad no fueron suficientes, puedes solicitar una
-              ayudantía con otro estudiante.
-            </p>
-          </div>
+              <p>
+                Si las respuestas de la comunidad no fueron suficientes, puedes solicitar una
+                ayudantía con otro estudiante.
+              </p>
+            </div>
 
-          <ion-button
-            class="ayudantia-button"
-            type="button"
-            [routerLink]="[
-                '/solicitar-ayudante',
-                consulta.id_consulta
-              ]"
-          >
-            Solicitar ayudante
-          </ion-button>
-        </ion-card-content>
-      </ion-card>
+            <ion-button
+              class="ayudantia-button"
+              type="button"
+              [routerLink]="[
+                  '/solicitar-ayudante',
+                  consulta.id_consulta
+                ]"
+            >
+              Solicitar ayudante
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      }
     </main>
     }
   </div>

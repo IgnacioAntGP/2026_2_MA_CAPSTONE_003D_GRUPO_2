@@ -1,123 +1,154 @@
-<ion-content>
+<ion-content class="gestion-ayudantia-content">
   <div class="page-container">
-    <div class="page-content page-wide">
-
+    <main class="page-content page-large gestion-ayudantia-layout">
       <ion-button class="back-button" fill="clear" (click)="volverAtras()">
         <ion-icon name="arrow-back-outline" slot="start"></ion-icon>
         Volver atrás
       </ion-button>
 
-      <div class="page-header ayudantia-header">
-        <h1>{{ tituloConsulta || 'Detalle Ayudantía' }}</h1>
-        <h2>Seguimiento de Actividades</h2>
-        <p class="subtitle">Trazabilidad y avances de la sesión 1:1</p>
-      </div>
+      <header class="page-header ayudantia-header">
+        <div class="header-copy">
+          <span class="header-eyebrow">Gestión de ayudantía</span>
+          <h1>{{ tituloConsulta || 'Detalle de ayudantía' }}</h1>
+          <h2>Seguimiento de actividades</h2>
+          <p class="subtitle">Revisa el avance y las actividades acordadas para esta ayudantía.</p>
+        </div>
+
+        @if (ayudantiaFinalizada) {
+        <ion-badge class="ayudantia-finalizada-badge">Ayudantía finalizada</ion-badge>
+        }
+      </header>
 
       @if (esAyudante && !ayudantiaFinalizada) {
-        <div class="tabla-toolbar ion-margin-bottom">
-          <div class="botones-acciones">
-            <ion-button class="primary-button" size="small" (click)="abrirModalNuevaActividad()">
-              <ion-icon name="add-outline" slot="start"></ion-icon>
-              Nueva Actividad
-            </ion-button>
-            <ion-button
-              color="success"
-              size="small"
-              (click)="finalizarAyudantia()"
-              [disabled]="!puedeFinalizarAyudantia || finalizando || !idSolicitud">
-              {{ finalizando ? 'Finalizando...' : 'Finalizar ayudantía' }}
-            </ion-button>
+      <section class="tabla-toolbar activity-toolbar">
+        <div class="toolbar-copy">
+          <strong>Administra las actividades</strong>
+          <span>Agrega tareas y actualiza su estado durante la sesión.</span>
+        </div>
+        <div class="botones-acciones">
+          <ion-button class="primary-button" size="small" (click)="abrirModalNuevaActividad()">
+            <ion-icon name="add-outline" slot="start"></ion-icon>
+            Nueva Actividad
+          </ion-button>
+          <ion-button
+            class="finish-button"
+            size="small"
+            (click)="finalizarAyudantia()"
+            [disabled]="!puedeFinalizarAyudantia || finalizando || !idSolicitud"
+          >
+            {{ finalizando ? 'Finalizando...' : 'Finalizar ayudantía' }}
+          </ion-button>
+        </div>
+      </section>
+      } @if (errorGestion) {
+      <ion-text class="gestion-error" color="danger" role="alert">
+        <p>{{ errorGestion }}</p>
+      </ion-text>
+      } @if (cargando) {
+      <div class="loading-state" role="status">
+        <ion-spinner name="crescent"></ion-spinner>
+        <p>Cargando actividades...</p>
+      </div>
+      } @if (!cargando) {
+      <section class="tabla-card activities-card" aria-label="Actividades de la ayudantía">
+        <div class="activities-card-header">
+          <div>
+            <h2>Actividades registradas</h2>
+            <p>El detalle de tareas y su estado actual.</p>
           </div>
+          <span class="activity-count">
+            {{ actividades.length }} {{ actividades.length === 1 ? 'actividad' : 'actividades' }}
+          </span>
         </div>
-      }
 
-      @if (ayudantiaFinalizada) {
-        <ion-badge color="success" class="ion-margin-bottom">Ayudantía finalizada</ion-badge>
-      }
-
-      @if (errorGestion) {
-        <ion-text color="danger">
-          <p>{{ errorGestion }}</p>
-        </ion-text>
-      }
-
-      @if (cargando) {
-        <div class="ion-text-center ion-padding">
-          <ion-spinner name="crescent"></ion-spinner>
-          <p>Cargando actividades...</p>
-        </div>
-      }
-
-      @if (!cargando) {
-        <div class="tabla-card">
-          <div class="tabla-responsive-container">
-            <table class="activities-table tabla-custom">
-              <thead>
-                <tr>
-                  <th class="tabla-header">Categoría</th>
-                  <th class="tabla-header">Título / Descripción</th>
-                  <th class="tabla-header">Fecha Creación</th>
-                  <th class="tabla-header">Estado</th>
-                  <th class="tabla-header ion-text-center">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (act of actividades; track act.idActividad) {
-                  <tr class="tabla-fila">
-                    <td>
-                      <ion-badge color="secondary">{{ act.categoria || 'General' }}</ion-badge>
-                    </td>
-                    <td>
-                      <strong class="col-destacado">{{ act.nombreActividad }}</strong>
-                      <p class="col-descripcion">{{ act.descripcion }}</p>
-                    </td>
-                    <td>{{ act.fechaCreacion | date:'dd/MM/yyyy' }}</td>
-                    <td>
-                      <ion-text [color]="colorEstado(act.idEstadoActividad)">
-                        <strong>{{ etiquetaEstado(act.idEstadoActividad) }}</strong>
-                      </ion-text>
-                    </td>
-                    <td class="ion-text-center">
-                      @if (esAyudante && !ayudantiaFinalizada) {
-                        <ion-select
-                          [value]="act.idEstadoActividad"
-                          (ionChange)="cambiarEstadoActividad(act, $event.detail.value)"
-                          [disabled]="actividadActualizandoId === act.idActividad"
-                          aria-label="Estado de la actividad">
-                          @for (estado of estadosActividad; track estado.id) {
-                            <ion-select-option [value]="estado.id">{{ estado.etiqueta }}</ion-select-option>
-                          }
-                        </ion-select>
-                        @if (act.idEstadoActividad !== ESTADO_ACTIVIDAD.COMPLETADA) {
-                          <ion-button fill="clear" size="small" color="success"
-                            title="Marcar como completada" (click)="marcarComoCompletada(act)">
-                            <ion-icon name="checkmark-done-outline"></ion-icon>
-                          </ion-button>
-                        }
-                        @if (act.idEstadoActividad === ESTADO_ACTIVIDAD.COMPLETADA) {
-                          <ion-button fill="clear" size="small" color="danger"
-                            title="Marcar como en revisión" (click)="marcarComoEnRevision(act)">
-                            <ion-icon name="eye-outline"></ion-icon>
-                          </ion-button>
-                        }
-                      } @else {
-                        <span class="text-muted">{{ ayudantiaFinalizada ? 'Ayudantía finalizada' : 'Solo lectura' }}</span>
+        <div class="tabla-responsive-container">
+          <table class="activities-table tabla-custom">
+            <thead>
+              <tr>
+                <th class="tabla-header" scope="col">Categoría</th>
+                <th class="tabla-header" scope="col">Actividad</th>
+                <th class="tabla-header" scope="col">Fecha de creación</th>
+                <th class="tabla-header" scope="col">Estado</th>
+                <th class="tabla-header ion-text-center" scope="col">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (act of actividades; track act.idActividad) {
+              <tr class="tabla-fila">
+                <td>
+                  <ion-badge class="category-badge" color="secondary">
+                    {{ act.categoria || 'General' }}
+                  </ion-badge>
+                </td>
+                <td>
+                  <strong class="col-destacado">{{ act.nombreActividad }}</strong>
+                  <p class="col-descripcion">{{ act.descripcion }}</p>
+                </td>
+                <td class="activity-date">{{ act.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+                <td>
+                  <ion-text [color]="colorEstado(act.idEstadoActividad)">
+                    <strong>{{ etiquetaEstado(act.idEstadoActividad) }}</strong>
+                  </ion-text>
+                </td>
+                <td class="ion-text-center">
+                  @if (esAyudante && !ayudantiaFinalizada) {
+                  <div class="activity-actions">
+                    <ion-select
+                      class="activity-state-select"
+                      [value]="act.idEstadoActividad"
+                      (ionChange)="cambiarEstadoActividad(act, $event.detail.value)"
+                      [disabled]="actividadActualizandoId === act.idActividad"
+                      aria-label="Estado de la actividad"
+                    >
+                      @for (estado of estadosActividad; track estado.id) {
+                      <ion-select-option [value]="estado.id"
+                        >{{ estado.etiqueta }}</ion-select-option
+                      >
                       }
-                    </td>
-                  </tr>
-                }
-
-                @if (actividades.length === 0) {
-                  <tr>
-                    <td colspan="5" class="tabla-vacia">No existen actividades registradas para esta ayudantía.</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+                    </ion-select>
+                    @if (act.idEstadoActividad !== ESTADO_ACTIVIDAD.COMPLETADA) {
+                    <ion-button
+                      fill="clear"
+                      size="small"
+                      color="success"
+                      title="Marcar como completada"
+                      (click)="marcarComoCompletada(act)"
+                    >
+                      <ion-icon name="checkmark-done-outline"></ion-icon>
+                    </ion-button>
+                    } @if (act.idEstadoActividad === ESTADO_ACTIVIDAD.COMPLETADA) {
+                    <ion-button
+                      fill="clear"
+                      size="small"
+                      color="danger"
+                      title="Marcar como en revisión"
+                      (click)="marcarComoEnRevision(act)"
+                    >
+                      <ion-icon name="eye-outline"></ion-icon>
+                    </ion-button>
+                    }
+                  </div>
+                  } @else {
+                  <span class="text-muted read-only-label">
+                    {{ ayudantiaFinalizada ? 'Ayudantía finalizada' : 'Solo lectura' }}
+                  </span>
+                  }
+                </td>
+              </tr>
+              } @if (actividades.length === 0) {
+              <tr>
+                <td colspan="5" class="tabla-vacia">
+                  <strong>Aún no hay actividades</strong>
+                  <span>No existen actividades registradas para esta ayudantía.</span>
+                </td>
+              </tr>
+              }
+            </tbody>
+          </table>
         </div>
+      </section>
       }
-    </div>
+    </main>
   </div>
 
   <!-- MODAL CREAR NUEVA ACTIVIDAD -->
@@ -135,19 +166,19 @@
       </ion-header>
 
       <ion-content class="ion-padding">
-        
         <!-- Categoría -->
         <ion-item class="ion-margin-bottom">
           <ion-label position="stacked">Categoría *</ion-label>
-          <ion-select 
-            [value]="nuevaActividad.idCategoria" 
+          <ion-select
+            [value]="nuevaActividad.idCategoria"
             (ionChange)="nuevaActividad.idCategoria = $event.detail.value"
-            name="idCategoria" 
-            placeholder="Selecciona una categoría">
+            name="idCategoria"
+            placeholder="Selecciona una categoría"
+          >
             @for (categoria of categoriasDisponibles; track categoria.idCategoria) {
-              <ion-select-option [value]="categoria.idCategoria">
-                {{ categoria.nombre }}
-              </ion-select-option>
+            <ion-select-option [value]="categoria.idCategoria">
+              {{ categoria.nombre }}
+            </ion-select-option>
             }
           </ion-select>
         </ion-item>
@@ -155,36 +186,41 @@
         <!-- Nombre / Título -->
         <ion-item class="ion-margin-bottom">
           <ion-label position="stacked">Título de la actividad *</ion-label>
-          <ion-input 
-            [value]="nuevaActividad.nombreActividad" 
+          <ion-input
+            [value]="nuevaActividad.nombreActividad"
             (ionInput)="nuevaActividad.nombreActividad = $event.detail.value ?? ''"
-            placeholder="Ej: Resolver guía de ejercicios N°1">
+            placeholder="Ej: Resolver guía de ejercicios N°1"
+          >
           </ion-input>
         </ion-item>
 
         <!-- Descripción -->
         <ion-item class="ion-margin-bottom">
           <ion-label position="stacked">Descripción</ion-label>
-          <ion-textarea 
-            [value]="nuevaActividad.descripcion" 
+          <ion-textarea
+            [value]="nuevaActividad.descripcion"
             (ionInput)="nuevaActividad.descripcion = $event.detail.value ?? ''"
-            rows="4" 
-            placeholder="Detalles sobre lo que debe realizar el estudiante...">
+            rows="4"
+            placeholder="Detalles sobre lo que debe realizar el estudiante..."
+          >
           </ion-textarea>
         </ion-item>
 
         <!-- Botones de Acción -->
         <div class="ion-margin-top ion-text-right">
-          <ion-button fill="outline" color="medium" (click)="cerrarModal()" [disabled]="guardando">
+          <ion-button
+            class="secondary-button"
+            fill="outline"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+          >
             Cancelar
           </ion-button>
-          <ion-button color="primary" (click)="guardarActividad()" [disabled]="guardando">
+          <ion-button class="primary-button" (click)="guardarActividad()" [disabled]="guardando">
             {{ guardando ? 'Guardando...' : 'Crear Actividad' }}
           </ion-button>
         </div>
-
       </ion-content>
     </ng-template>
   </ion-modal>
-
 </ion-content>
