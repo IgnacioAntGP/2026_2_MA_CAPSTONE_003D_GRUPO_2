@@ -51,30 +51,32 @@
           </div>
 
           <!-- ACCIONES DEL AUTOR -->
-          <div class="autor-actions">
-            <ion-button
-              class="edit-button"
-              type="button"
-              fill="outline"
-              size="small"
-              [routerLink]="[
-                  '/editar-publicacion',
-                  consulta.id_consulta
-                ]"
-            >
-              Editar
-            </ion-button>
+          @if (idUsuarioActual === consulta.id_usuario) {
+            <div class="autor-actions">
+              <ion-button
+                class="edit-button"
+                type="button"
+                fill="outline"
+                size="small"
+                [routerLink]="[
+                    '/editar-publicacion',
+                    consulta.id_consulta
+                  ]"
+              >
+                Editar
+              </ion-button>
 
-            <ion-button
-              class="delete-button"
-              type="button"
-              fill="outline"
-              size="small"
-              (click)="eliminarPublicacion()"
-            >
-              Eliminar
-            </ion-button>
-          </div>
+              <ion-button
+                class="delete-button"
+                type="button"
+                fill="outline"
+                size="small"
+                (click)="eliminarPublicacion()"
+              >
+                Eliminar
+              </ion-button>
+            </div>
+          }
         </ion-card-content>
       </ion-card>
 
