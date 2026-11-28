@@ -1,5 +1,6 @@
 const solicitudAdapter = require('../adapters/solicitud.adapter');
 const notificacionAdapter = require('../adapters/notificacion.adapter');
+const consultaAdapter = require('../adapters/consulta.adapter');
 const { obtenerCategoriaActivaPorId } = require('../adapters/categoria.adapter');
 
 class SolicitudController {
@@ -13,6 +14,14 @@ class SolicitudController {
     }
 
     try {
+      const consulta = await consultaAdapter.obtenerPorId(id_consulta);
+
+      if (Number(consulta.id_usuario) !== Number(req.user.id_usuario)) {
+        return res.status(403).json({
+          error: 'Solo quien publicó la consulta puede solicitar una ayudantía.'
+        });
+      }
+
       const categoria = await obtenerCategoriaActivaPorId(id_categoria);
 
       if (!categoria) {
@@ -30,7 +39,13 @@ class SolicitudController {
 
       return res.status(201).json(data);
     } catch (err) {
-      return res.status(500).json({
+      if (err.code === '23505') {
+        return res.status(409).json({
+          error: 'Esta consulta ya tiene una solicitud de ayudantía.'
+        });
+      }
+
+      return res.status(err.statusCode || 500).json({
         error: err.message
       });
     }
