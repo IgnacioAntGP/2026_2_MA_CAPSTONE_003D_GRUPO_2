@@ -191,15 +191,13 @@ export class SideMenuComponent implements OnInit {
         .pipe(take(1))
         .subscribe({
           next: () => {
-            // Actualización visual inmediata
             notificacion.leida = true;
 
             this.noLeidas = Math.max(0, this.noLeidas - 1);
 
             this.cdr.detectChanges();
 
-            // Luego cargar perfil
-            this.cargarPerfilAyudante(notificacion);
+            this.procesarNotificacion(notificacion);
           },
 
           error: (err) => {
@@ -211,7 +209,32 @@ export class SideMenuComponent implements OnInit {
     }
 
     // Si ya estaba leída,
-    // cargamos directamente el perfil
+    // procesamos directamente la notificación
+    this.procesarNotificacion(notificacion);
+  }
+  procesarNotificacion(notificacion: Notificacion): void {
+    if (notificacion.tipo === 'AYUDANTIA_FINALIZADA') {
+      const idAyudantia =
+        notificacion.solicitud?.ayudantia?.id_ayudantia;
+
+      if (!idAyudantia) {
+        console.error(
+          'La notificación de ayudantía finalizada no tiene una ayudantía asociada.'
+        );
+
+        return;
+      }
+
+      this.notificacionesAbiertas = false;
+
+      this.router.navigate([
+        '/evaluar-tutoria',
+        idAyudantia
+      ]);
+
+      return;
+    }
+
     this.cargarPerfilAyudante(notificacion);
   }
 

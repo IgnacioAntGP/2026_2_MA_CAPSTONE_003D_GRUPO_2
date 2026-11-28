@@ -262,6 +262,53 @@ class SolicitudController {
           error: 'Todas las actividades deben estar completadas o canceladas antes de finalizar la ayudantía.'
         });
       }
+      // Generar notificación para que el estudiante pueda evaluar
+      try {
+        const contexto =
+          await solicitudAdapter.obtenerContextoEvaluacion(
+            resultado.solicitud.id_solicitud
+          );
+
+        const idUsuarioDestino =
+          contexto?.consulta?.id_usuario;
+
+        const idUsuarioOrigen =
+          contexto?.ayudante?.id_usuario ??
+          req.user.id_usuario ??
+          null;
+
+        if (!idUsuarioDestino) {
+          throw new Error(
+            'No fue posible identificar al estudiante asociado a la ayudantía.'
+          );
+        }
+
+        await notificacionAdapter.crearNotificacion({
+          id_usuario_destino:
+            idUsuarioDestino,
+
+          id_usuario_origen:
+            idUsuarioOrigen,
+
+          id_solicitud:
+            resultado.solicitud.id_solicitud,
+
+          tipo:
+            'AYUDANTIA_FINALIZADA',
+
+          titulo:
+            'Ayudantía finalizada',
+
+          mensaje:
+            'Tu ayudantía ha finalizado. Cuéntanos cómo fue tu experiencia.'
+        });
+
+      } catch (errorNotificacion) {
+        console.error(
+          'La ayudantía fue finalizada, pero no fue posible generar la notificación de evaluación:',
+          errorNotificacion
+        );
+      }
 
       return res.status(200).json({
         mensaje: 'Ayudantía finalizada correctamente.',

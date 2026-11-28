@@ -16,7 +16,13 @@
 
     <main class="page-content page-wide mis-ayudantias-list">
       @for (tutoria of tutorias; track tutoria.id_solicitud) {
-        <ion-card class="tutoria-card">
+        <ion-card
+          class="tutoria-card"
+          [class.pendiente]="tutoria.estado_solicitud === 'PENDIENTE'"
+          [class.en-proceso]="tutoria.estado_solicitud === 'EN PROCESO'"
+          [class.aceptada]="tutoria.estado_solicitud === 'ACEPTADA'"
+          [class.resuelta]="tutoria.estado_solicitud === 'RESUELTA'"
+        >
           <ion-card-header>
             <div class="tutoria-card-header">
               <ion-chip class="asignatura-chip"> {{ tutoria.asignatura }} </ion-chip>
@@ -86,16 +92,59 @@
 
             <!-- AYUDANTÍA ACEPTADA -->
             @if (tutoria.estado_solicitud === 'ACEPTADA') {
-            <div class="contact-action">
-              <ion-button
-                class="primary-button"
-                type="button"
-                expand="block"
-                (click)="verMiAyudantia(tutoria)"
-              >
-                Contacto directo
-              </ion-button>
-            </div>
+              <div class="contact-action">
+                <ion-button
+                  class="primary-button"
+                  type="button"
+                  expand="block"
+                  (click)="verMiAyudantia(tutoria)"
+                >
+                  Contacto directo
+                </ion-button>
+              </div>
+            }
+
+
+            <!-- AYUDANTÍA FINALIZADA PENDIENTE DE EVALUACIÓN -->
+            @if (
+              tutoria.estado_solicitud === 'RESUELTA' &&
+              tutoria.ayudantia &&
+              !tutoria.ayudantia.evaluacion
+            ) {
+              <div class="contact-action">
+                <ion-button
+                  class="primary-button"
+                  type="button"
+                  expand="block"
+                  [routerLink]="[
+                    '/evaluar-tutoria',
+                    tutoria.ayudantia.id_ayudantia
+                  ]"
+                >
+                  Evaluar ayudantía
+                </ion-button>
+              </div>
+            }
+
+
+            <!-- AYUDANTÍA YA EVALUADA -->
+            @if (
+              tutoria.estado_solicitud === 'RESUELTA' &&
+              tutoria.ayudantia?.evaluacion
+            ) {
+              <div class="contact-action">
+                <ion-button
+                  class="primary-button"
+                  type="button"
+                  expand="block"
+                  [routerLink]="[
+                    '/evaluar-tutoria',
+                    tutoria.ayudantia.id_ayudantia
+                  ]"
+                >
+                  Ver evaluación realizada
+                </ion-button>
+              </div>
             }
           </ion-card-content>
         </ion-card>

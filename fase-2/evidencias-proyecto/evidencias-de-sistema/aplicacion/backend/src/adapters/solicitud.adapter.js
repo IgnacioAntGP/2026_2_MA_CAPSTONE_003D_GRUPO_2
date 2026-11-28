@@ -68,7 +68,14 @@ class SolicitudAdapter {
           fecha_inicio,
           fecha_fin,
           estado,
-          observaciones
+          observaciones,
+
+          evaluacion (
+            id_evaluacion,
+            valoracion,
+            comentario,
+            fecha_evaluacion
+          )
         )
       `
       )
@@ -89,9 +96,36 @@ class SolicitudAdapter {
       ayudante: item.ayudante
         ? `${item.ayudante.usuario?.nombre ?? ''} ${item.ayudante.usuario?.apellido ?? ''}`.trim()
         : null,
-      ayudantia: Array.isArray(item.ayudantia) 
-        ? (item.ayudantia[0] ? { id_ayudantia: item.ayudantia[0].id_ayudantia } : null)
-        : (item.ayudantia ? { id_ayudantia: item.ayudantia.id_ayudantia } : null)
+      ayudantia: (() => {
+        const ayudantia = Array.isArray(item.ayudantia)
+          ? item.ayudantia[0] ?? null
+          : item.ayudantia ?? null;
+
+        if (!ayudantia) {
+          return null;
+        }
+
+        const evaluacion = Array.isArray(ayudantia.evaluacion)
+          ? ayudantia.evaluacion[0] ?? null
+          : ayudantia.evaluacion ?? null;
+
+        return {
+          id_ayudantia: ayudantia.id_ayudantia,
+          fecha_inicio: ayudantia.fecha_inicio,
+          fecha_fin: ayudantia.fecha_fin,
+          estado: ayudantia.estado,
+          observaciones: ayudantia.observaciones,
+
+          evaluacion: evaluacion
+            ? {
+                id_evaluacion: evaluacion.id_evaluacion,
+                valoracion: evaluacion.valoracion,
+                comentario: evaluacion.comentario,
+                fecha_evaluacion: evaluacion.fecha_evaluacion
+              }
+            : null
+        };
+      })()
     }));
   }
 
@@ -456,6 +490,46 @@ class SolicitudAdapter {
       solicitud,
       ayudantia: ayudantiaEscalada
     };
+  }
+
+  async obtenerContextoEvaluacion(id_solicitud) {
+    const { data, error } = await supabase
+      .from('solicitud_ayudantia')
+      .select(`
+        id_solicitud,
+        id_ayudante,
+        estado,
+        modalidad,
+        motivo,
+
+        consulta!inner (
+          id_consulta,
+          id_usuario,
+          titulo,
+          descripcion,
+          asignatura (
+            id_asignatura,
+            nombre
+          )
+        ),
+
+        ayudante (
+          id_ayudante,
+          id_usuario,
+          usuario (
+            nombre,
+            apellido
+          )
+        )
+      `)
+      .eq('id_solicitud', id_solicitud)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    return data;
   }
 
   // Helper para resolver perfil de ayudante por usuario

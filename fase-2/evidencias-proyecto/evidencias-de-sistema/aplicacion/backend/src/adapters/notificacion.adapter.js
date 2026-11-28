@@ -65,6 +65,11 @@ class NotificacionAdapter {
             id_usuario
           ),
 
+          ayudantia (
+            id_ayudantia,
+            estado
+          ),
+
           consulta (
             id_consulta,
             titulo,

@@ -59,7 +59,7 @@ export const routes: Routes = [
         .then((m) => m.EvaluacionesPage)
   },
   {
-    path: 'evaluar-tutoria',
+    path: 'evaluar-tutoria/:id_ayudantia',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./pages/estudiante/evaluar-tutoria/evaluar-tutoria.page')
