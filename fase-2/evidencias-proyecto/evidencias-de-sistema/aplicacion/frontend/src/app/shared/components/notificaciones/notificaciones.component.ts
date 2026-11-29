@@ -5,10 +5,11 @@ import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { closeOutline, notificationsOutline, starOutline } from 'ionicons/icons';
 import { finalize, take, timeout } from 'rxjs';
-import { AyudanteService, PerfilPublicoAyudante } from '../../../core/services/AyudanteService';
+import { AyudanteService } from '../../../core/services/AyudanteService';
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
 import { LoginService } from '../../../core/services/LoginService';
 import { Notificacion, NotificacionService } from '../../../core/services/NotificacionService';
+import { PerfilPublicoAyudante } from '../../../models/IAyudante';
 
 @Component({
   selector: 'app-notificaciones',

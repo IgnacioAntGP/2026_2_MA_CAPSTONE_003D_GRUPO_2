@@ -2,29 +2,8 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CategoriaSolicitud, NuevaCategoriaSolicitud } from '../../models/ICategoriaSolicitud';
-
-export interface AyudantesPorEspecialidad {
-  id_asignatura: number;
-  especialidad: string;
-  codigo: string | null;
-  total_ayudantes: number;
-}
-
-export interface EstadisticasAdministracion {
-  ayudantes_registrados: number;
-  consultas_activas: number;
-  ayudantias_finalizadas: number;
-  especialidades_cubiertas: number;
-  ayudantes_por_especialidad: AyudantesPorEspecialidad[];
-}
-
-interface CategoriaSolicitudApiResponse {
-  id_categoria: number | string;
-  nombre: string;
-  descripcion: string | null;
-  es_activo: boolean;
-}
+import { CategoriaSolicitud, CategoriaSolicitudApiResponse, NuevaCategoriaSolicitud } from '../../models/ICategoriaSolicitud';
+import { EstadisticasAdministracion } from '../../models/IEstadisticasAdmin';
 
 @Injectable({
   providedIn: 'root',

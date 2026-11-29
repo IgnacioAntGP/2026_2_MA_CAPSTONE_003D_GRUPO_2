@@ -14,9 +14,10 @@ import {
   IonSearchbar,
 } from '@ionic/angular';
 
-import { AyudanteService, PerfilPublicoAyudante } from '../../../core/services/AyudanteService';
+import { AyudanteService } from '../../../core/services/AyudanteService';
 
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
+import { PerfilPublicoAyudante } from '../../../models/IAyudante';
 
 @Component({
   selector: 'app-gestion-ayudantes',

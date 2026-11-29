@@ -5,9 +5,10 @@ import { RouterLink } from '@angular/router';
 import { IonContent, IonSpinner, IonButton } from '@ionic/angular';
 
 import {
-  AdministracionService,
-  EstadisticasAdministracion,
+  AdministracionService
 } from '../../../core/services/AdministracionService';
+
+import { EstadisticasAdministracion } from '../../../models/IEstadisticasAdmin';
 
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 

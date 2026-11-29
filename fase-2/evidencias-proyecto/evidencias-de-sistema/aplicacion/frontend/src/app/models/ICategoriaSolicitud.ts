@@ -10,3 +10,10 @@ export interface NuevaCategoriaSolicitud{
     descripcion: string;
     esActivo?: boolean;
 };
+
+export interface CategoriaSolicitudApiResponse {
+  id_categoria: number | string;
+  nombre: string;
+  descripcion: string | null;
+  es_activo: boolean;
+}

@@ -39,3 +39,12 @@ export interface Usuario {
   roles: string[];
   activo: boolean;
 }
+
+export interface DatosUsuario {
+  nombre: string;
+  apellido: string;
+  rut: string;
+  email: string;
+  password: string;
+  roles: RolAsignableUsuario[];
+}

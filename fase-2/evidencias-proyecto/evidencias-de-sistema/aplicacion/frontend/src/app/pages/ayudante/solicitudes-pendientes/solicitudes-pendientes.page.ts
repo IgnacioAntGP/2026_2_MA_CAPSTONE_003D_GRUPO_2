@@ -20,7 +20,8 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
 import { LoginService } from '../../../core/services/LoginService';
 import { UsuarioAutenticado } from '../../../models/IAuth';
 import { CategoriaSolicitudService } from '../../../core/services/CategoriaSolicitudService';
-import { AyudanteService, EspecialidadAyudante } from '../../../core/services/AyudanteService';
+import { AyudanteService } from '../../../core/services/AyudanteService';
+import { EspecialidadAyudante } from '../../../models/IEspecialidadAyudante';
 
 @Component({
   selector: 'app-solicitudes-pendientes',

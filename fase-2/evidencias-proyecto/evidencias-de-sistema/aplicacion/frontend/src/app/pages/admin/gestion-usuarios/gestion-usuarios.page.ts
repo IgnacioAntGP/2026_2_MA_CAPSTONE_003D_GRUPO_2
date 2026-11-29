@@ -3,19 +3,9 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { UsuarioService } from '../../../core/services/UsuarioService';
-import type { UsuarioResponse } from '../../../models/IUsuario';
+import type { UsuarioResponse, Usuario } from '../../../models/IUsuario';
 import { finalize } from 'rxjs';
 import { IonButton, IonContent } from '@ionic/angular';
-
-interface Usuario {
-  id: number;
-  nombre: string;
-  apellido: string;
-  rut: string;
-  correo: string;
-  roles: string[];
-  activo: boolean;
-}
 
 @Component({
   selector: 'app-gestion-usuarios',
