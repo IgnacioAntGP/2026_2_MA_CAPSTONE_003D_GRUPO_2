@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { UsuarioService } from '../../../core/services/UsuarioService';
 import type { UsuarioResponse } from '../../../models/IUsuario';
 import { finalize } from 'rxjs';

@@ -7,7 +7,7 @@ import { IonContent, IonButton, IonCard, IonCardContent, IonBadge } from '@ionic
 
 import { TicketService } from '../../../core/services/ConsultaService';
 import { PerfilUsuario } from '../../../models/IPerfil';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { LoginService } from '../../../core/services/LoginService';
 

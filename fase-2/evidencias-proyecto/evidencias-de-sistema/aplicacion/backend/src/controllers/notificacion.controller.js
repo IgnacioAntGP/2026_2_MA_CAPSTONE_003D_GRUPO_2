@@ -12,9 +12,15 @@ class NotificacionController {
       });
     }
 
+    if (Number(id_usuario) !== Number(req.user.id_usuario)) {
+      return res.status(403).json({
+        error: 'Solo puedes consultar tus propias notificaciones.'
+      });
+    }
+
     try {
       const data =
-        await notificacionAdapter.obtenerPorUsuario(id_usuario);
+        await notificacionAdapter.obtenerPorUsuario(req.user.id_usuario);
 
       return res.status(200).json(data);
     } catch (err) {
@@ -40,10 +46,16 @@ class NotificacionController {
       });
     }
 
+    if (Number(id_usuario) !== Number(req.user.id_usuario)) {
+      return res.status(403).json({
+        error: 'Solo puedes consultar tus propias notificaciones.'
+      });
+    }
+
     try {
       const total =
         await notificacionAdapter.contarNoLeidas(
-          id_usuario
+          req.user.id_usuario
         );
 
       return res.status(200).json({
@@ -65,12 +77,11 @@ class NotificacionController {
   // Marcar una notificación como leída
   async marcarComoLeida(req, res) {
     const { id_notificacion } = req.params;
-    const { id_usuario } = req.body;
 
-    if (!id_notificacion || !id_usuario) {
+    if (!id_notificacion) {
       return res.status(400).json({
         error:
-          'El ID de la notificación y el ID del usuario son obligatorios.'
+          'El ID de la notificación es obligatorio.'
       });
     }
 
@@ -78,7 +89,7 @@ class NotificacionController {
       const data =
         await notificacionAdapter.marcarComoLeida(
           id_notificacion,
-          id_usuario
+          req.user.id_usuario
         );
 
       if (!data) {

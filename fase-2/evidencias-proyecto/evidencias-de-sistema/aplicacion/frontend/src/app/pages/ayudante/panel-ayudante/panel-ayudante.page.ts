@@ -19,7 +19,7 @@ import { AyudantiaService } from '../../../core/services/AyudantiaService';
 
 import { PublicacionComunidad } from '../../../models/ISolicitudAyudantia';
 
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { LoginService } from '../../../core/services/LoginService';
 import { UsuarioAutenticado } from '../../../models/IAuth';

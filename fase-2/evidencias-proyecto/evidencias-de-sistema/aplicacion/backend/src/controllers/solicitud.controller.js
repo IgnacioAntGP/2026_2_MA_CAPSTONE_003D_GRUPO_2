@@ -2,6 +2,7 @@ const solicitudAdapter = require('../adapters/solicitud.adapter');
 const notificacionAdapter = require('../adapters/notificacion.adapter');
 const consultaAdapter = require('../adapters/consulta.adapter');
 const { obtenerCategoriaActivaPorId } = require('../adapters/categoria.adapter');
+const { TIPO_NOTIFICACION } = require('../helpers/enums/tipo-notificacion.enum');
 
 class SolicitudController {
   async crear(req, res) {
@@ -54,8 +55,14 @@ class SolicitudController {
   async listarPorEstudiante(req, res) {
     const { id_usuario } = req.params;
 
+    if (Number(id_usuario) !== Number(req.user.id_usuario)) {
+      return res.status(403).json({
+        error: 'Solo puedes consultar tus propias solicitudes de ayudantía.'
+      });
+    }
+
     try {
-      const data = await solicitudAdapter.obtenerPorEstudiante(id_usuario);
+      const data = await solicitudAdapter.obtenerPorEstudiante(req.user.id_usuario);
       return res.status(200).json(data);
     } catch (err) {
       return res.status(500).json({ error: err.message });
@@ -171,7 +178,7 @@ class SolicitudController {
             data.id_solicitud,
 
           tipo:
-            'AYUDANTE_TOMO_SOLICITUD',
+            TIPO_NOTIFICACION.AYUDANTE_TOMO_SOLICITUD,
 
           titulo:
             'Un ayudante tomó tu solicitud',
@@ -205,12 +212,50 @@ class SolicitudController {
     const { id_solicitud } = req.params;
 
     try {
+      const idEstudiante = await solicitudAdapter.obtenerIdEstudiantePorSolicitud(
+        id_solicitud
+      );
+
+      if (!idEstudiante) {
+        return res.status(404).json({
+          error: 'No se encontró la solicitud de ayudantía.'
+        });
+      }
+
+      if (Number(idEstudiante) !== Number(req.user.id_usuario)) {
+        return res.status(403).json({
+          error: 'Solo el estudiante dueño de la consulta puede aceptar al ayudante.'
+        });
+      }
+
       const resultado = await solicitudAdapter.aceptarAyudante(id_solicitud);
 
       if (resultado.noDisponible) {
         return res.status(409).json({
           error: 'La solicitud no está disponible para ser aceptada.'
         });
+      }
+
+      try {
+        const idUsuarioAyudante = resultado.solicitud.ayudante?.id_usuario;
+
+        if (!idUsuarioAyudante) {
+          throw new Error('No fue posible identificar al ayudante aceptado.');
+        }
+
+        await notificacionAdapter.crearNotificacion({
+          id_usuario_destino: idUsuarioAyudante,
+          id_usuario_origen: req.user.id_usuario,
+          id_solicitud: resultado.solicitud.id_solicitud,
+          tipo: TIPO_NOTIFICACION.ESTUDIANTE_ACEPTO_AYUDANTE,
+          titulo: '¡El estudiante te aceptó como ayudante!',
+          mensaje: 'El estudiante aceptó tu solicitud de ayudantía. Ya puedes revisar la ayudantía generada.'
+        });
+      } catch (errorNotificacion) {
+        console.error(
+          'La ayudantía fue creada, pero no fue posible notificar al ayudante:',
+          errorNotificacion
+        );
       }
 
       return res.status(200).json({
@@ -227,6 +272,22 @@ class SolicitudController {
     const { id_solicitud } = req.params;
 
     try {
+      const idEstudiante = await solicitudAdapter.obtenerIdEstudiantePorSolicitud(
+        id_solicitud
+      );
+
+      if (!idEstudiante) {
+        return res.status(404).json({
+          error: 'No se encontró la solicitud de ayudantía.'
+        });
+      }
+
+      if (Number(idEstudiante) !== Number(req.user.id_usuario)) {
+        return res.status(403).json({
+          error: 'Solo el estudiante dueño de la consulta puede rechazar al ayudante.'
+        });
+      }
+
       const data = await solicitudAdapter.rechazarAyudante(id_solicitud);
 
       if (!data) {

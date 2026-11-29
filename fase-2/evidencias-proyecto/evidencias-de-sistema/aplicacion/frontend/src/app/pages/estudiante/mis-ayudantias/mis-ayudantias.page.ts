@@ -17,7 +17,7 @@ import { RouterLink, Router } from '@angular/router';
 import { TicketService } from '../../../core/services/ConsultaService';
 import { MisTutoria } from '../../../models/IMisTutorias';
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { LoginPage } from '../../public/login/login.page';
 import { LoginService } from '../../../core/services/LoginService';
 

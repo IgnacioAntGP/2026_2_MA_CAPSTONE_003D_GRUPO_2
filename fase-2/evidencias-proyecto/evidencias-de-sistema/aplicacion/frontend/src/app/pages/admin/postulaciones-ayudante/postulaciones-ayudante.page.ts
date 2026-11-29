@@ -27,7 +27,7 @@ import { PostulacionService  } from '../../../core/services/PostulacionService';
 import { EspecialidadService } from '../../../core/services/EspecialidadService';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
 import { IObtenerEspecialidadesResolve } from '../../../models/IEspecialidadAyudante';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 
 @Component({

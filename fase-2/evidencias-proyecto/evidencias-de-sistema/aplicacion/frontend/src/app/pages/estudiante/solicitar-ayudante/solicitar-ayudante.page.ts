@@ -18,7 +18,7 @@ import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { TicketService } from '../../../core/services/ConsultaService';
 import { LoginService } from '../../../core/services/LoginService';
 import { Consulta } from '../../../models/IConsulta';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { CategoriaSolicitud } from '../../../models/IFiltros';
 
 @Component({
