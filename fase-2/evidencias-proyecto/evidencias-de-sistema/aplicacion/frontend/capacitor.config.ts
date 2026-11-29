@@ -1,9 +1,21 @@
+
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
+  appId: 'cl.entrepares.app',
   appName: 'EntrePares',
-  webDir: 'www'
+  webDir: 'www',
+
+  android: {
+    allowMixedContent: true
+  },
+
+  plugins: {
+    SystemBars: {
+      insetsHandling: 'css',
+      style: 'LIGHT'
+    }
+  }
 };
 
 export default config;

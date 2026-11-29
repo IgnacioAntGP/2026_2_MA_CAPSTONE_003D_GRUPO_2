@@ -198,6 +198,7 @@ ion-button.menu-button {
 
   top: 0;
   right: 0;
+  bottom: 0;
 
   z-index: 11;
 
@@ -207,7 +208,8 @@ ion-button.menu-button {
   width:
     min(310px, calc(100vw - 24px));
 
-  height: 100dvh;
+  height: auto;
+  min-height: 0;
 
   padding: 0;
 
@@ -336,10 +338,14 @@ ion-button.close-menu-button {
 .side-menu-content {
   flex: 1;
 
+  min-height: 0;
+
   padding:
     18px 14px 10px;
 
   overflow-y: auto;
+
+  overscroll-behavior-y: contain;
 }
 
 
@@ -530,7 +536,7 @@ ion-button.menu-item.logout:hover {
 
 
   .menu-section {
-    margin-bottom: 19px;
+    margin-bottom: 12px;
   }
 
 
