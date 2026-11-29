@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import {
   AlertController,
@@ -33,11 +33,10 @@ import { LoginService } from '../../../core/services/LoginService';
     IonCardContent,
     IonSelect,
     IonSelectOption,
-    CommonModule,
     FormsModule,
     RouterLink,
     SideMenuComponent
-  ]
+]
 })
 export class PostularAyudantePage {
   motivo = '';

@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -32,7 +32,6 @@ import {
   styleUrls: ['./solicitudes-pendientes.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     IonContent,
     IonCard,
@@ -42,8 +41,8 @@ import {
     IonChip,
     IonBadge,
     IonButton,
-    SideMenuComponent,
-  ],
+    SideMenuComponent
+],
 })
 export class SolicitudesPendientesPage implements OnInit {
   private categoriaSolicitudService = inject(CategoriaSolicitudService);

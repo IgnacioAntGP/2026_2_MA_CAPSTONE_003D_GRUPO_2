@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 
 import {
@@ -34,7 +34,6 @@ import {
   styleUrls: ['./panel-ayudante.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     IonContent,
     IonCard,
@@ -45,8 +44,8 @@ import {
     IonItem,
     IonLabel,
     IonChip,
-    SideMenuComponent,
-  ],
+    SideMenuComponent
+],
 })
 export class PanelAyudantePage implements OnInit {
   usuarioAyudante: UsuarioAutenticado | null = null;

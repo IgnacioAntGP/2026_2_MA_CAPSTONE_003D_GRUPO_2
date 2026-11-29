@@ -4,7 +4,7 @@ import {
   OnInit
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 
 import {
@@ -27,13 +27,12 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   styleUrls: ['./estadisticas-admin.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     IonContent,
     IonSpinner,
     SideMenuComponent,
     IonButton
-  ]
+]
 })
 export class EstadisticasAdminPage
   implements OnInit {

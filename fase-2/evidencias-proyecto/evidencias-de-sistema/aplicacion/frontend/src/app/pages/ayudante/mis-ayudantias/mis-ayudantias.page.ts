@@ -4,7 +4,7 @@ import type {
 } from './../../../models/IAyudantia';
 import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { RouterLink, Router } from '@angular/router';
 
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
@@ -35,7 +35,6 @@ import { LoginService } from '../../../core/services/LoginService';
   styleUrls: ['./mis-ayudantias.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     IonContent,
     IonModal,
@@ -48,8 +47,8 @@ import { LoginService } from '../../../core/services/LoginService';
     IonCardContent,
     IonChip,
     IonBadge,
-    SideMenuComponent,
-  ],
+    SideMenuComponent
+],
 })
 export class MisAyudantiasPage implements OnInit {
   idUsuarioAyudante: number | null = null;

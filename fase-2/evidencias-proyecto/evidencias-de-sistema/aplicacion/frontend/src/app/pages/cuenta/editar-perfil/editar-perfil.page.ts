@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 
 import {
@@ -26,10 +26,8 @@ import { LoginService } from '../../../core/services/LoginService';
   styleUrls: ['./editar-perfil.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     RouterLink,
-
     IonContent,
     IonButton,
     IonCard,
@@ -37,9 +35,8 @@ import { LoginService } from '../../../core/services/LoginService';
     IonInput,
     IonSelect,
     IonSelectOption,
-
-    SideMenuComponent,
-  ],
+    SideMenuComponent
+],
 })
 export class EditarPerfilPage implements OnInit {
   perfil?: PerfilUsuario;

@@ -1,130 +1,66 @@
 <ion-content [fullscreen]="true">
-
   <div class="page-container">
-
     <header class="page-header">
-
       <div>
-
-        <ion-button
-          class="back-button"
-          type="button"
-          fill="clear"
-          routerLink="/comunidad"
-        >
+        <ion-button class="back-button" type="button" fill="clear" routerLink="/comunidad">
           ← Volver a Comunidad
         </ion-button>
 
-        <h1>
-          Solicitar ser ayudante
-        </h1>
+        <h1>Solicitar ser ayudante</h1>
 
-        <p>
-          Comparte tus conocimientos y apoya a otros estudiantes
-          en sus dudas académicas.
-        </p>
-
+        <p>Comparte tus conocimientos y apoya a otros estudiantes en sus dudas académicas.</p>
       </div>
 
       <app-side-menu></app-side-menu>
-
     </header>
 
-
     <main class="page-content">
-
-
       <!-- INFORMACIÓN -->
       <ion-card class="info-card">
-
         <ion-card-content>
-
           <div class="info-card-header">
-
-            <span class="info-icon">
-              i
-            </span>
+            <span class="info-icon"> i </span>
 
             <div>
-
-              <h2>
-                ¿Qué significa ser ayudante?
-              </h2>
+              <h2>¿Qué significa ser ayudante?</h2>
 
               <p>
-                Como ayudante podrás apoyar a otros estudiantes en tutorías
-                relacionadas con los temas y asignaturas que domines.
+                Como ayudante podrás apoyar a otros estudiantes en tutorías relacionadas con los
+                temas y asignaturas que domines.
               </p>
-
             </div>
-
           </div>
-
 
           <div class="helper-points">
-
             <div class="helper-point">
-
               <span>✓</span>
 
-              <p>
-                Comparte tus conocimientos con otros estudiantes.
-              </p>
-
+              <p>Comparte tus conocimientos con otros estudiantes.</p>
             </div>
-
 
             <div class="helper-point">
-
               <span>✓</span>
 
-              <p>
-                Participa en tutorías según tus áreas de conocimiento.
-              </p>
-
+              <p>Participa en tutorías según tus áreas de conocimiento.</p>
             </div>
-
 
             <div class="helper-point">
-
               <span>✓</span>
 
-              <p>
-                Tu solicitud será revisada antes de asignarte
-                el rol de ayudante.
-              </p>
-
+              <p>Tu solicitud será revisada antes de asignarte el rol de ayudante.</p>
             </div>
-
           </div>
-
         </ion-card-content>
-
       </ion-card>
 
-
       <!-- FORMULARIO -->
-      <section
-        class="page-card solicitud-card"
-        *ngIf="!solicitudEnviada"
-      >
-
-        <h2>
-          Solicitud
-        </h2>
-
-
+      @if (!solicitudEnviada) {
+      <section class="page-card solicitud-card">
+        <h2>Solicitud</h2>
         <!-- MOTIVACIÓN -->
         <div class="form-group">
-
-          <label>
-            ¿Por qué quieres ser ayudante?
-          </label>
-
-          <span class="field-help">
-            Cuéntanos qué te motiva a apoyar a otros estudiantes.
-          </span>
-
+          <label> ¿Por qué quieres ser ayudante? </label>
+          <span class="field-help"> Cuéntanos qué te motiva a apoyar a otros estudiantes. </span>
           <ion-textarea
             fill="outline"
             rows="6"
@@ -132,22 +68,14 @@
             placeholder="Escribe aquí tu motivación..."
           >
           </ion-textarea>
-
         </div>
-
-
         <!-- EXPERIENCIA -->
         <div class="form-group">
-
-          <label>
-            ¿Qué experiencia o conocimientos puedes aportar?
-          </label>
-
+          <label> ¿Qué experiencia o conocimientos puedes aportar? </label>
           <span class="field-help">
-            Puedes mencionar proyectos, conocimientos académicos
-            o experiencias ayudando a compañeros.
+            Puedes mencionar proyectos, conocimientos académicos o experiencias ayudando a
+            compañeros.
           </span>
-
           <ion-textarea
             fill="outline"
             rows="5"
@@ -156,43 +84,28 @@
           >
           </ion-textarea>
         </div>
-
         <!-- Asignatura de Especialidad -->
         <div class="form-group">
-          <label>
-            Especialidades
-          </label>
-
+          <label> Especialidades </label>
           <span class="field-help">
             Selecciona las áreas en las que te gustaría ayudar a otros estudiantes.
           </span>
-
           <ion-select
             [(ngModel)]="idAsignaturaSeleccionada"
             placeholder="Selecciona tus especialidades"
           >
-            <ion-select-option
-              *ngFor="let asignatura of asignaturasDisponibles"
-              [value]="asignatura.id_asignatura"
-            >
+            @for (asignatura of asignaturasDisponibles; track asignatura) {
+            <ion-select-option [value]="asignatura.id_asignatura">
               {{ asignatura.nombre }} - {{asignatura.codigo}}
             </ion-select-option>
+            }
           </ion-select>
         </div>
-
-
         <!-- ACCIONES -->
         <div class="form-actions">
-
-          <ion-button
-            class="secondary-button"
-            type="button"
-            fill="outline"
-            routerLink="/comunidad"
-          >
+          <ion-button class="secondary-button" type="button" fill="outline" routerLink="/comunidad">
             Cancelar
           </ion-button>
-
           <ion-button
             class="primary-button"
             type="button"
@@ -201,47 +114,23 @@
           >
             {{ enviandoSolicitud ? 'Enviando...' : 'Enviar solicitud' }}
           </ion-button>
-
         </div>
-
       </section>
-
+      }
 
       <!-- CONFIRMACIÓN -->
-      <ion-card
-        class="success-card"
-        *ngIf="solicitudEnviada"
-      >
-
+      @if (solicitudEnviada) {
+      <ion-card class="success-card">
         <ion-card-content>
-
-          <div class="success-icon">
-            ✓
-          </div>
-
-          <h2>
-            Solicitud enviada
-          </h2>
-
-          <p>
-            Tu solicitud fue enviada correctamente
-            y quedó pendiente de revisión.
-          </p>
-
-          <ion-button
-            class="primary-button"
-            type="button"
-            routerLink="/comunidad"
-          >
+          <div class="success-icon">✓</div>
+          <h2>Solicitud enviada</h2>
+          <p>Tu solicitud fue enviada correctamente y quedó pendiente de revisión.</p>
+          <ion-button class="primary-button" type="button" routerLink="/comunidad">
             Volver a Comunidad
           </ion-button>
-
         </ion-card-content>
-
       </ion-card>
-
+      }
     </main>
-
   </div>
-
 </ion-content>

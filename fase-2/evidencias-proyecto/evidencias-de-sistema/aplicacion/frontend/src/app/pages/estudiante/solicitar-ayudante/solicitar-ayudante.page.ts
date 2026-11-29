@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -37,11 +37,10 @@ import { CategoriaSolicitud } from '../../../models/IFiltros';
     IonCardTitle,
     IonCardContent,
     IonChip,
-    CommonModule,
     FormsModule,
     RouterLink,
-    SideMenuComponent,
-  ],
+    SideMenuComponent
+],
 })
 export class SolicitarAyudantePage implements OnInit {
   categoria: CategoriaSolicitud[] = [];

@@ -38,38 +38,29 @@
             <div class="especialidades-heading">
               <strong>Especialidades para solicitudes</strong>
               <span>
-                Puedes aceptar solicitudes especializadas de estas asignaturas y solicitudes generales.
-                No puedes tomar solicitudes especializadas de otros ramos.
+                Puedes aceptar solicitudes especializadas de estas asignaturas y solicitudes
+                generales. No puedes tomar solicitudes especializadas de otros ramos.
               </span>
             </div>
 
-            <div class="especialidades-lista" *ngIf="especialidades.length > 0">
-              <ion-chip
-                class="especialidad-chip"
-                *ngFor="let especialidad of especialidades"
-              >
+            @if (especialidades.length > 0) {
+            <div class="especialidades-lista">
+              @for (especialidad of especialidades; track especialidad) {
+              <ion-chip class="especialidad-chip">
                 {{ especialidad.asignatura || especialidad.codigo }}
               </ion-chip>
+              }
             </div>
-
-            <p class="especialidades-estado" *ngIf="cargandoEspecialidades">
-              Cargando especialidades...
-            </p>
-
-            <p class="especialidades-estado error" *ngIf="errorEspecialidades">
-              No fue posible cargar tus especialidades.
-            </p>
-
-            <p
-              class="especialidades-estado"
-              *ngIf="
-                !cargandoEspecialidades &&
-                !errorEspecialidades &&
-                especialidades.length === 0
-              "
-            >
+            } @if (cargandoEspecialidades) {
+            <p class="especialidades-estado">Cargando especialidades...</p>
+            } @if (errorEspecialidades) {
+            <p class="especialidades-estado error">No fue posible cargar tus especialidades.</p>
+            } @if ( !cargandoEspecialidades && !errorEspecialidades && especialidades.length === 0 )
+            {
+            <p class="especialidades-estado">
               No tienes especialidades registradas; solo puedes aceptar solicitudes generales.
             </p>
+            }
           </div>
         </ion-card-content>
       </ion-card>
@@ -99,56 +90,31 @@
         </ion-card-content>
       </ion-card>
 
-      <ion-card
-        *ngIf="reputacionBaja"
-        class="reputacion-alerta"
-        role="alert"
-      >
+      @if (reputacionBaja) {
+      <ion-card class="reputacion-alerta" role="alert">
         <ion-card-content>
           <strong>Tu reputación es baja</strong>
           <p>
-            Tu puntaje actual es {{ metricas.evaluacion }}. Si necesitas apoyo,
-            puedes contactar a un administrador:
+            Tu puntaje actual es {{ metricas.evaluacion }}. Si necesitas apoyo, puedes contactar a
+            un administrador:
           </p>
-
-          <p *ngIf="cargandoContactosAdministradores">
-            Cargando contactos...
-          </p>
-
-          <div
-            *ngIf="contactosAdministradores.length > 0"
-            class="contactos-administradores"
-          >
-            <a
-              *ngFor="let correo of contactosAdministradores"
-              [href]="'mailto:' + correo"
-            >
-              {{ correo }}
-            </a>
+          @if (cargandoContactosAdministradores) {
+          <p>Cargando contactos...</p>
+          } @if (contactosAdministradores.length > 0) {
+          <div class="contactos-administradores">
+            @for (correo of contactosAdministradores; track correo) {
+            <a [href]="'mailto:' + correo"> {{ correo }} </a>
+            }
           </div>
-
-          <p
-            *ngIf="
-              !cargandoContactosAdministradores &&
-              errorContactosAdministradores
-            "
-            class="contactos-error"
-          >
-            No fue posible cargar los correos de contacto.
-          </p>
-
-          <p
-            *ngIf="
-              !cargandoContactosAdministradores &&
-              !errorContactosAdministradores &&
-              contactosAdministradores.length === 0
-            "
-            class="contactos-error"
-          >
-            No hay correos de administradores disponibles.
-          </p>
+          } @if ( !cargandoContactosAdministradores && errorContactosAdministradores ) {
+          <p class="contactos-error">No fue posible cargar los correos de contacto.</p>
+          } @if ( !cargandoContactosAdministradores && !errorContactosAdministradores &&
+          contactosAdministradores.length === 0 ) {
+          <p class="contactos-error">No hay correos de administradores disponibles.</p>
+          }
         </ion-card-content>
       </ion-card>
+      }
 
       <!-- ACTIVIDAD COMUNIDAD -->
       <ion-card class="panel-card comunidad-card">
@@ -162,9 +128,9 @@
           </div>
 
           <ion-list class="comunidad-resumen-lista" lines="none">
+            @for (item of publicacionesComunidad; track item) {
             <ion-item
               class="dato-item"
-              *ngFor="let item of publicacionesComunidad"
               [routerLink]="[
                 '/detalle-consulta',
                 item.id_consulta
@@ -174,29 +140,23 @@
             >
               <ion-label>
                 <strong class="dato-title"> {{ item.titulo }} </strong>
-
                 <div class="dato-meta">
                   <ion-chip class="asignatura-chip"> {{ item.asignatura }} </ion-chip>
-
                   <span> Por: {{ item.autor }} </span>
                 </div>
               </ion-label>
-
               <ion-badge slot="end" class="respuestas-badge">
                 {{ item.total_respuestas || 0 }}
               </ion-badge>
             </ion-item>
+            }
           </ion-list>
 
-          <div
-            class="empty-state"
-            *ngIf="
-              publicacionesComunidad &&
-              publicacionesComunidad.length === 0
-            "
-          >
+          @if ( publicacionesComunidad && publicacionesComunidad.length === 0 ) {
+          <div class="empty-state">
             <p>No hay actividad reciente en la comunidad.</p>
           </div>
+          }
         </ion-card-content>
       </ion-card>
     </div>

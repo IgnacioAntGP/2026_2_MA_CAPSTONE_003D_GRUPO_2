@@ -3,47 +3,34 @@
     <main class="page-container">
       <header class="admin-welcome">
         <div>
-        <ion-button
-          type="button"
-          fill="clear"
-          class="back-button"
-          routerLink="/panel-admin"
-        >
-          ← Volver atrás
-        </ion-button>
-        <h1>Usuarios registrados</h1>
-        <p>Administra los datos y el estado de las cuentas de usuario.</p>
+          <ion-button type="button" fill="clear" class="back-button" routerLink="/panel-admin">
+            ← Volver atrás
+          </ion-button>
+          <h1>Usuarios registrados</h1>
+          <p>Administra los datos y el estado de las cuentas de usuario.</p>
         </div>
         <app-side-menu></app-side-menu>
       </header>
 
       <div class="tabla-toolbar">
         <div class="botones-acciones">
-          <ion-button
-            type="button"
-            class="primary-button"
-            routerLink="/detalle-usuario"
-          >
+          <ion-button type="button" class="primary-button" routerLink="/detalle-usuario">
             + Nuevo usuario
           </ion-button>
         </div>
       </div>
 
       @if (cargandoUsuarios) {
-        <p class="field-help" role="status">Cargando usuarios…</p>
-      }
-
-      @if (errorCarga) {
-        <div class="field-help" role="alert">
-          <p>{{ errorCarga }}</p>
-          <ion-button type="button" class="secondary-button" (click)="cargarUsuarios()">
-            Reintentar
-          </ion-button>
-        </div>
-      }
-
-      @if (errorAccion) {
-        <p class="field-help" role="alert">{{ errorAccion }}</p>
+      <p class="field-help" role="status">Cargando usuarios…</p>
+      } @if (errorCarga) {
+      <div class="field-help" role="alert">
+        <p>{{ errorCarga }}</p>
+        <ion-button type="button" class="secondary-button" (click)="cargarUsuarios()">
+          Reintentar
+        </ion-button>
+      </div>
+      } @if (errorAccion) {
+      <p class="field-help" role="alert">{{ errorAccion }}</p>
       }
 
       <section class="tabla-card" aria-label="Tabla de usuarios">
@@ -61,9 +48,7 @@
             <tbody>
               @for (usuario of usuarios; track usuario.id) {
               <tr class="tabla-fila">
-                <td class="col-destacado">
-                  {{ usuario.nombre }} {{ usuario.apellido }}
-                </td>
+                <td class="col-destacado">{{ usuario.nombre }} {{ usuario.apellido }}</td>
                 <td>{{ usuario.correo }}</td>
                 <td>
                   <div class="role-list">

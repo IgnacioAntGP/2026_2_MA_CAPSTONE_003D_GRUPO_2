@@ -10,7 +10,7 @@ import {
   OnDestroy
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -56,10 +56,8 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   styleUrls: ['./categoria-solicitudes.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     RouterLink,
-
     IonContent,
     IonGrid,
     IonRow,
@@ -77,9 +75,8 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     IonButtons,
     IonInput,
     IonTextarea,
-
     SideMenuComponent
-  ]
+]
 })
 export class CategoriaSolicitudesPage
   implements OnInit, OnDestroy {

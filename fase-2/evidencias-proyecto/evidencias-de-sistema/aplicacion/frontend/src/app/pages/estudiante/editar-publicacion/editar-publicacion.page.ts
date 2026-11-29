@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -28,11 +28,10 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     IonSelect,
     IonSelectOption,
     IonTextarea,
-    CommonModule,
     FormsModule,
     RouterLink,
     SideMenuComponent
-  ]
+]
 })
 export class EditarPublicacionPage implements OnInit {
 

@@ -4,7 +4,7 @@ import {
   OnInit
 } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
+
 import { RouterLink } from '@angular/router';
 
 import {
@@ -36,10 +36,9 @@ import { addIcons } from 'ionicons';
     IonCard,
     IonCardContent,
     IonBadge,
-    CommonModule,
     RouterLink,
     SideMenuComponent
-  ]
+]
 })
 export class PanelAdminPage implements OnInit {
 

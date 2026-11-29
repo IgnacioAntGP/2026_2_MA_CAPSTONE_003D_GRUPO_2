@@ -75,9 +75,7 @@
                 Contacto directo
               </ion-button>
             </div>
-            }
-
-            @if(estadoVisible(m) === 'FINALIZADA'){
+            } @if(estadoVisible(m) === 'FINALIZADA'){
             <div class="perfil-actions">
               <ion-button
                 class="primary-button"
@@ -123,11 +121,12 @@
               <div class="perfil-identidad">
                 <span class="session-label"> Estudiante </span>
 
-                <h2>{{ solicitudAyudantia?.nombre_estudiante || solicitudAyudantia?.estudiante }}</h2>
+                <h2>
+                  {{ solicitudAyudantia?.nombre_estudiante || solicitudAyudantia?.estudiante }}
+                </h2>
 
                 <ion-badge class="rol-badge-active"> Enlace Directo Activo </ion-badge>
               </div>
-
             </ion-card-content>
           </ion-card>
 
@@ -174,13 +173,19 @@
                   Finalizar Ayudantía
                 </ion-button>
 
-                <ion-button class="escalate-button" type="button" fill="outline" (click)="cerrarCaso('escalada')">
+                <ion-button
+                  class="escalate-button"
+                  type="button"
+                  fill="outline"
+                  (click)="cerrarCaso('escalada')"
+                >
                   Escalar a Docente
                 </ion-button>
 
-                <ion-button 
-                  class="activities-button" 
-                  type="button" fill="outline" 
+                <ion-button
+                  class="activities-button"
+                  type="button"
+                  fill="outline"
                   (click)="irAGestionActividades(ayudantiaEnSesion?.id_ayudantia)"
                 >
                   Gestionar Actividades
@@ -188,7 +193,7 @@
               </div>
 
               @if (errorCaso) {
-                <p role="alert">{{ errorCaso }}</p>
+              <p role="alert">{{ errorCaso }}</p>
               }
             </ion-card-content>
           </ion-card>

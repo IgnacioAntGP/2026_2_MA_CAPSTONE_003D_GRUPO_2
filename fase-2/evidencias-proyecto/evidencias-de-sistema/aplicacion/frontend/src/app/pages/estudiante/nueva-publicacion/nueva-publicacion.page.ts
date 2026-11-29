@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -28,11 +28,10 @@ import { LoginService } from '../../../core/services/LoginService';
     IonSelect,
     IonSelectOption,
     IonTextarea,
-    CommonModule,
     FormsModule,
     RouterLink,
-    SideMenuComponent,
-  ],
+    SideMenuComponent
+],
 })
 export class NuevaPublicacionPage implements OnInit {
   titulo = '';
