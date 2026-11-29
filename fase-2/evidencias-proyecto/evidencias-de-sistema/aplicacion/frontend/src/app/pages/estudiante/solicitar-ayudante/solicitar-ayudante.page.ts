@@ -19,7 +19,7 @@ import { TicketService } from '../../../core/services/ConsultaService';
 import { LoginService } from '../../../core/services/LoginService';
 import { Consulta } from '../../../models/IConsulta';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
-import { CategoriaSolicitud } from '../../../models/IFiltros';
+import { CategoriaSolicitud } from '../../../models/ICategoriaSolicitud';
 
 @Component({
   selector: 'app-solicitar-ayudante',

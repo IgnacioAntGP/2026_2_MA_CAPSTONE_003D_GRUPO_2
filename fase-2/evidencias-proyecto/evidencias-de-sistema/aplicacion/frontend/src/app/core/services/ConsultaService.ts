@@ -12,7 +12,7 @@ import { PostulacionAyudante } from '../../models/IPostulacionAyudante';
 import { RespuestaConsulta } from '../../models/IRespuesta';
 import { MisTutoria } from '../../models/IMisTutorias';
 import { PerfilUsuario } from '../../models/IPerfil';
-import { CategoriaSolicitud } from '../../models/IFiltros';
+import { CategoriaSolicitud } from '../../models/ICategoriaSolicitud';
 
 @Injectable({
   providedIn: 'root',

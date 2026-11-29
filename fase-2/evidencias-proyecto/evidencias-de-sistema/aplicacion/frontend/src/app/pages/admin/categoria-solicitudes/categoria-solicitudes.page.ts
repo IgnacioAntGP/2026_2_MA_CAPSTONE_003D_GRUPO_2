@@ -1,4 +1,4 @@
-import { CategoriaSolicitud, NuevaCategoriaSolicitud } from './../../../models/IFiltros';
+import { CategoriaSolicitud, NuevaCategoriaSolicitud } from '../../../models/ICategoriaSolicitud';
 
 import { Component, OnInit, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
 
@@ -73,6 +73,9 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
 
   isModalOpen = false;
+  isGuardando = false;
+  errorCategoria = '';
+  categoriaEditando: CategoriaSolicitud | null = null;
 
   nuevaCategoria = {
     nombre: '',
@@ -141,28 +144,51 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
   }
 
   editarCategoria(cat: CategoriaSolicitud) {
-    void cat;
+    this.categoriaEditando = cat;
+    this.nuevaCategoria = {
+      nombre: cat.nombre,
+      descripcion: cat.descripcion,
+    };
+    this.errorCategoria = '';
+    this.isModalOpen = true;
   }
 
   alternarEstadoCategoria(id: bigint) {
     const categoria = this.categoriasSolicitud.find((c) => c.id_categoria === id);
 
-    if (categoria) {
-      categoria.esActivo = !categoria.esActivo;
+    if (!categoria) {
+      return;
     }
+
+    this.errorCategoria = '';
+    this.adminService.cambiarEstadoCategoria(id, !categoria.esActivo).subscribe({
+      next: (categoriaActualizada) => {
+        this.reemplazarCategoria(categoriaActualizada);
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error al cambiar el estado de la categoría:', error);
+        this.errorCategoria = 'No fue posible cambiar el estado de la categoría.';
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   crearNuevaCategoria() {
+    this.categoriaEditando = null;
     this.nuevaCategoria = {
       nombre: '',
       descripcion: '',
     };
+    this.errorCategoria = '';
 
     this.isModalOpen = true;
   }
 
   cerrarModal() {
     this.isModalOpen = false;
+    this.categoriaEditando = null;
+    this.errorCategoria = '';
 
     this.cdr.markForCheck();
   }
@@ -181,18 +207,38 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
       descripcion,
     };
 
-    this.adminService.crearCategoria(payload).subscribe({
-      next: (categoriaCreada: CategoriaSolicitud) => {
-        this.categoriasSolicitud = [categoriaCreada, ...this.categoriasSolicitud];
+    this.isGuardando = true;
+    this.errorCategoria = '';
+    const guardado = this.categoriaEditando
+      ? this.adminService.actualizarCategoria(this.categoriaEditando.id_categoria, payload)
+      : this.adminService.crearCategoria(payload);
 
+    guardado.subscribe({
+      next: (categoriaGuardada) => {
+        if (this.categoriaEditando) {
+          this.reemplazarCategoria(categoriaGuardada);
+        } else {
+          this.categoriasSolicitud = [categoriaGuardada, ...this.categoriasSolicitud];
+        }
+
+        this.isGuardando = false;
         this.cerrarModal();
-
         this.cdr.markForCheck();
       },
-
       error: (error) => {
-        console.error('Error al registrar la nueva categoría:', error);
+        console.error('Error al guardar la categoría:', error);
+        this.isGuardando = false;
+        this.errorCategoria = 'No fue posible guardar la categoría.';
+        this.cdr.markForCheck();
       },
     });
+  }
+
+  private reemplazarCategoria(categoriaActualizada: CategoriaSolicitud) {
+    this.categoriasSolicitud = this.categoriasSolicitud.map((categoria) =>
+      categoria.id_categoria === categoriaActualizada.id_categoria
+        ? categoriaActualizada
+        : categoria
+    );
   }
 }

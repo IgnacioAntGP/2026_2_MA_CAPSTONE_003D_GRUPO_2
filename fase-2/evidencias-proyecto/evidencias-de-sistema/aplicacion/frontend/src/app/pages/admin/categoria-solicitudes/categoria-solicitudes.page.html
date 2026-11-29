@@ -66,6 +66,10 @@
         </div>
       </div>
 
+      @if (errorCategoria && !isModalOpen) {
+        <ion-note color="danger" role="alert">{{ errorCategoria }}</ion-note>
+      }
+
       <!-- TABLA -->
       <ion-card class="tabla-card">
         <ion-card-content>
@@ -183,7 +187,7 @@
     <ng-template>
       <ion-header>
         <ion-toolbar class="modal-toolbar">
-          <ion-title> Nueva Categoría </ion-title>
+          <ion-title>{{ categoriaEditando ? 'Editar Categoría' : 'Nueva Categoría' }}</ion-title>
 
           <ion-buttons slot="end">
             <ion-button class="modal-close-button" type="button" (click)="cerrarModal()">
@@ -199,7 +203,13 @@
           <div class="modal-intro">
             <span class="modal-label"> Configuración </span>
 
-            <p>Crea una nueva categoría para clasificar las solicitudes de ayudantía.</p>
+            <p>
+              {{
+                categoriaEditando
+                  ? 'Actualiza los datos de esta categoría.'
+                  : 'Crea una nueva categoría para clasificar las solicitudes de ayudantía.'
+              }}
+            </p>
           </div>
 
           <!-- NOMBRE -->
@@ -232,6 +242,10 @@
             ></ion-textarea>
           </div>
 
+          @if (errorCategoria) {
+            <ion-note color="danger" role="alert">{{ errorCategoria }}</ion-note>
+          }
+
           <!-- ACCIONES -->
           <footer class="modal-actions">
             <ion-button
@@ -247,11 +261,12 @@
               type="submit"
               class="primary-button"
               [disabled]="
+                isGuardando ||
                 !nuevaCategoria.nombre.trim() ||
                 !nuevaCategoria.descripcion.trim()
               "
             >
-              Guardar Categoría
+              {{ categoriaEditando ? 'Guardar Cambios' : 'Guardar Categoría' }}
             </ion-button>
           </footer>
         </form>
