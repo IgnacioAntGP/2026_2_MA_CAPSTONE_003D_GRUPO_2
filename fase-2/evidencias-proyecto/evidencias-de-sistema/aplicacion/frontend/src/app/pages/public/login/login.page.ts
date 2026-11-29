@@ -1,3 +1,4 @@
+
 import {
   ChangeDetectorRef,
   Component,
@@ -15,6 +16,10 @@ import {
 } from '@ionic/angular';
 
 import { LoginService } from '../../../core/services/LoginService';
+
+import {
+  ConfiguracionConexionService
+} from '../../../core/services/ConfiguracionConexionService';
 
 @Component({
   selector: 'app-login',
@@ -38,25 +43,207 @@ export class LoginPage implements OnInit {
   cargando: boolean = false;
   errorLogin: string = '';
 
+  // CONFIGURACIÓN DE CONEXIÓN
+
+  esAndroid: boolean = false;
+
+  mostrarConfiguracion: boolean = false;
+
+  ipServidor: string = '';
+
+  probandoConexion: boolean = false;
+
+  mensajeConexion: string = '';
+  errorConexion: string = '';
+
+  private ipVerificada: string | null = null;
+
+
   constructor(
     private loginService: LoginService,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private configuracionConexion: ConfiguracionConexionService
   ) {}
 
 
   ngOnInit() {
 
+    this.esAndroid =
+      this.configuracionConexion.esAndroid();
+
+    if (this.esAndroid) {
+
+      this.ipServidor =
+        this.configuracionConexion.obtenerIp() ?? '';
+
+      this.mostrarConfiguracion =
+        !this.ipServidor;
+
+    }
+
   }
 
 
+  // CONFIGURACIÓN DE CONEXIÓN
+
+  alternarConfiguracion(): void {
+
+    if (
+      !this.esAndroid ||
+      this.cargando ||
+      this.probandoConexion
+    ) {
+      return;
+    }
+
+    this.mostrarConfiguracion =
+      !this.mostrarConfiguracion;
+
+    this.ipServidor =
+      this.configuracionConexion.obtenerIp() ?? '';
+
+    this.limpiarPruebaConexion();
+
+  }
+
+
+  limpiarPruebaConexion(): void {
+
+    this.ipVerificada = null;
+
+    this.mensajeConexion = '';
+    this.errorConexion = '';
+
+  }
+
+
+  get conexionVerificada(): boolean {
+
+    return (
+      this.ipVerificada !== null &&
+      this.ipVerificada === this.ipServidor.trim()
+    );
+
+  }
+
+
+  probarConexion(): void {
+
+    if (
+      !this.esAndroid ||
+      this.probandoConexion ||
+      this.cargando
+    ) {
+      return;
+    }
+
+    this.limpiarPruebaConexion();
+
+    const ip = this.ipServidor.trim();
+
+    if (!this.configuracionConexion.validarIp(ip)) {
+
+      this.errorConexion =
+        'Debes ingresar una dirección IP privada válida.';
+
+      return;
+    }
+
+    this.probandoConexion = true;
+
+    this.configuracionConexion
+      .probarConexion(ip)
+      .subscribe({
+
+        next: (conexionExitosa) => {
+
+          this.probandoConexion = false;
+
+          if (conexionExitosa) {
+
+            this.ipVerificada = ip;
+
+            this.mensajeConexion =
+              'Conexión exitosa con el servidor de EntrePares.';
+
+          } else {
+
+            this.errorConexion =
+              'No fue posible conectar con el servidor. Verifica la IP y la conexión de red.';
+
+          }
+
+          this.cdr.detectChanges();
+
+        }
+
+      });
+
+  }
+
+
+  guardarConfiguracion(): void {
+
+    if (
+      !this.esAndroid ||
+      this.probandoConexion ||
+      this.cargando ||
+      !this.conexionVerificada
+    ) {
+      return;
+    }
+
+    this.configuracionConexion.guardarIp(
+      this.ipServidor
+    );
+
+    this.ipServidor =
+      this.configuracionConexion.obtenerIp() ?? '';
+
+    this.password = '';
+    this.errorLogin = '';
+
+    this.mostrarConfiguracion = false;
+
+    this.limpiarPruebaConexion();
+
+  }
+
+
+  // INICIO DE SESIÓN
+
   ingresar() {
 
-    if (this.cargando) {
+    if (this.cargando || this.probandoConexion) {
       return;
     }
 
     this.errorLogin = '';
+
+    if (this.esAndroid) {
+
+      if (!this.configuracionConexion.obtenerIp()) {
+
+        this.errorLogin =
+          'Debes configurar la conexión con el servidor.';
+
+        this.mostrarConfiguracion = true;
+
+        return;
+
+      }
+
+      if (this.mostrarConfiguracion) {
+
+        this.errorLogin =
+          'Debes finalizar la configuración de conexión.';
+
+        return;
+
+      }
+
+    }
 
     if (
       !this.correo.trim() ||

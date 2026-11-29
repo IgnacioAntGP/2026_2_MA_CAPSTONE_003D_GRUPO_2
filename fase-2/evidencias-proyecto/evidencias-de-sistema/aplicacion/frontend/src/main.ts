@@ -1,3 +1,4 @@
+
 import { bootstrapApplication } from '@angular/platform-browser';
 import { RouteReuseStrategy, provideRouter, withComponentInputBinding, withPreloading, PreloadAllModules } from '@angular/router';
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
@@ -13,6 +14,7 @@ import {
 } from '@angular/common/http';
 
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
+import { conexionInterceptor } from './app/core/interceptors/conexion.interceptor';
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -21,6 +23,7 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
     provideHttpClient(
       withInterceptors([
+        conexionInterceptor,
         authInterceptor
       ])
     ),

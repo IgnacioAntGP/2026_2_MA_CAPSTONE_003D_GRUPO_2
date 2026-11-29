@@ -113,15 +113,21 @@
         </p>
 
 
+
         <!-- INGRESAR -->
         <ion-button
           class="login-button"
           type="submit"
           expand="block"
-          [disabled]="cargando"
+          [disabled]="
+            cargando ||
+            probandoConexion ||
+            (esAndroid && mostrarConfiguracion)
+          "
         >
           {{ cargando ? 'Ingresando...' : 'Ingresar' }}
         </ion-button>
+
 
 
         <!-- REGISTRO -->
@@ -141,6 +147,149 @@
           </ion-button>
 
         </div>
+
+
+        <!-- CONFIGURACIÓN DE CONEXIÓN -->
+        <div
+          *ngIf="esAndroid"
+          class="connection-section"
+        >
+
+          <ion-button
+            class="connection-toggle"
+            type="button"
+            fill="clear"
+            expand="block"
+            [disabled]="cargando || probandoConexion"
+            [attr.aria-expanded]="mostrarConfiguracion"
+            (click)="alternarConfiguracion()"
+          >
+            {{
+              mostrarConfiguracion
+                ? 'Ocultar configuración'
+                : 'Configurar conexión'
+            }}
+          </ion-button>
+
+
+          <div
+            *ngIf="mostrarConfiguracion"
+            class="connection-panel"
+          >
+
+            <div class="connection-header">
+
+              <h3>
+                Configuración del servidor
+              </h3>
+
+              <p>
+                Ingresa la dirección IP del computador
+                donde se ejecuta el servidor de EntrePares.
+              </p>
+
+            </div>
+
+
+            <!-- DIRECCIÓN IP -->
+            <div class="form-group">
+
+              <label for="ipServidor">
+                Dirección IP
+              </label>
+
+              <ion-input
+                id="ipServidor"
+                name="ipServidor"
+                type="text"
+                fill="outline"
+                [(ngModel)]="ipServidor"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="limpiarPruebaConexion()"
+                placeholder="Ej. 192.168.1.100"
+                autocomplete="off"
+                inputmode="decimal"
+                maxlength="15"
+                [disabled]="probandoConexion || cargando"
+              ></ion-input>
+
+            </div>
+
+
+            <p class="connection-port">
+              Puerto del servidor: 3000
+            </p>
+
+
+            <!-- PROBAR CONEXIÓN -->
+            <ion-button
+              class="connection-test-button"
+              type="button"
+              expand="block"
+              [disabled]="
+                probandoConexion ||
+                cargando ||
+                !ipServidor.trim()
+              "
+              (click)="probarConexion()"
+            >
+              {{
+                probandoConexion
+                  ? 'Probando conexión...'
+                  : 'Probar conexión'
+              }}
+            </ion-button>
+
+
+            <!-- CONEXIÓN EXITOSA -->
+            <p
+              *ngIf="mensajeConexion"
+              class="connection-success"
+              role="status"
+            >
+              {{ mensajeConexion }}
+            </p>
+
+
+            <!-- ERROR DE CONEXIÓN -->
+            <p
+              *ngIf="errorConexion"
+              class="connection-error"
+              role="alert"
+            >
+              {{ errorConexion }}
+            </p>
+
+
+            <!-- GUARDAR CONFIGURACIÓN -->
+            <ion-button
+              class="connection-save-button"
+              type="button"
+              fill="outline"
+              expand="block"
+              [disabled]="
+                !conexionVerificada ||
+                probandoConexion ||
+                cargando
+              "
+              (click)="guardarConfiguracion()"
+            >
+              Guardar configuración
+            </ion-button>
+
+          </div>
+
+
+          <!-- SERVIDOR CONFIGURADO -->
+          <p
+            *ngIf="!mostrarConfiguracion && ipServidor"
+            class="connection-current"
+          >
+            Servidor configurado: {{ ipServidor }}
+          </p>
+
+        </div>
+
 
       </form>
 
