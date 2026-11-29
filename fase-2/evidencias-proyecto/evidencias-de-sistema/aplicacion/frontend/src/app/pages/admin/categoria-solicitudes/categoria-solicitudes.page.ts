@@ -1,6 +1,6 @@
 import { CategoriaSolicitud, NuevaCategoriaSolicitud } from '../../../models/ICategoriaSolicitud';
 
-import { Component, OnInit, ChangeDetectorRef, OnDestroy, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -36,8 +36,6 @@ import {
   refreshOutline,
 } from 'ionicons/icons';
 
-import { Subscription } from 'rxjs';
-
 import { AdministracionService } from '../../../core/services/AdministracionService';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
@@ -70,11 +68,12 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     SideMenuComponent,
   ],
 })
-export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
+export class CategoriaSolicitudesPage implements OnInit {
   private adminService = inject(AdministracionService);
   private cdr = inject(ChangeDetectorRef);
 
   isModalOpen = false;
+  isCargandoCategorias = false;
   isGuardando = false;
   errorCategoria = '';
   categoriaEditando: CategoriaSolicitud | null = null;
@@ -86,8 +85,6 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
   };
 
   public categoriasSolicitud: CategoriaSolicitud[] = [];
-
-  private refrescoSubscription?: Subscription;
 
   filtroEstado: 'todos' | 'activas' | 'inactivas' = 'todos';
 
@@ -108,30 +105,37 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
     this.refrescarCategorias();
   }
 
-  ngOnDestroy() {
-    this.refrescoSubscription?.unsubscribe();
-  }
-
   filtrarPorEstado(estado: 'todos' | 'activas' | 'inactivas') {
     this.filtroEstado = estado;
   }
 
   refrescarCategorias() {
+    if (this.isCargandoCategorias) {
+      return;
+    }
+
+    this.isCargandoCategorias = true;
+    this.errorCategoria = '';
+
     this.adminService.obtenerCategorias().subscribe({
       next: (data: CategoriaSolicitud[]) => {
         this.categoriasSolicitud = Array.isArray(data) ? [...data] : [];
-
-        this.cdr.markForCheck();
+        this.isCargandoCategorias = false;
+        this.cdr.detectChanges();
       },
 
       error: (error) => {
         console.error('Error al refrescar las nuevas categorias:', error);
+        this.isCargandoCategorias = false;
+        this.errorCategoria = 'No fue posible cargar las categorías.';
+        this.cdr.detectChanges();
       },
     });
   }
 
   refrescarManual() {
-    this.adminService.obtenerCategorias();
+    this.refrescarCategorias();
+    this.cdr.detectChanges();
   }
 
   get categoriasVisibles(): CategoriaSolicitud[] {

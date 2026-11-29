@@ -231,7 +231,17 @@ ion-content {
    ========================= */
 
 .botones-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.refresh-button {
+  margin-top: 14px;
+  --border-color: #{$primary};
+  --color: #{$primary};
+  text-transform: none;
 }
 
 
@@ -801,6 +811,9 @@ ion-content {
 
 
   .botones-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
 
     ion-button {
