@@ -29,6 +29,7 @@ export class AdministracionService {
       nombre: payload.nombre,
       descripcion: payload.descripcion,
       es_activo: payload.esActivo ?? true,
+      es_especialidad: payload.esEspecialidad,
     };
 
     return this.http
@@ -41,12 +42,13 @@ export class AdministracionService {
 
   actualizarCategoria(
     idCategoria: bigint,
-    payload: Partial<Pick<NuevaCategoriaSolicitud, 'nombre' | 'descripcion'>>
+    payload: Partial<Pick<NuevaCategoriaSolicitud, 'nombre' | 'descripcion' | 'esEspecialidad'>>
   ): Observable<CategoriaSolicitud> {
-    const body: { nombre?: string; descripcion?: string } = {};
+    const body: { nombre?: string; descripcion?: string; es_especialidad?: boolean } = {};
 
     if (payload.nombre !== undefined) body.nombre = payload.nombre;
     if (payload.descripcion !== undefined) body.descripcion = payload.descripcion;
+    if (payload.esEspecialidad !== undefined) body.es_especialidad = payload.esEspecialidad;
 
     return this.http
       .patch<CategoriaSolicitudApiResponse>(
@@ -78,6 +80,7 @@ export class AdministracionService {
       nombre: categoria.nombre,
       descripcion: categoria.descripcion ?? '',
       esActivo: categoria.es_activo,
+      esEspecialidad: categoria.es_especialidad,
     };
   }
 }

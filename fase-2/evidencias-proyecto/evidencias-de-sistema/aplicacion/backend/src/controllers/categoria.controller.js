@@ -16,6 +16,12 @@ async function crearNuevaCategoria(req, res) {
       })
     }
 
+    if (typeof categoriaAsk.es_especialidad !== 'boolean') {
+      return res.status(400).json({
+        error: 'El valor de es_especialidad debe ser booleano.'
+      });
+    }
+
     const categoriaNueva = await categoriaAdapter.crearCategoria(categoriaAsk);
 
     return res.status(201).json({
@@ -133,8 +139,17 @@ async function modificarCategoriaSolicitud(req, res) {
     payload.descripcion = categoriaAsk.descripcion;
   }
 
+  if (categoriaAsk.es_especialidad !== undefined) {
+    if (typeof categoriaAsk.es_especialidad !== 'boolean') {
+      return res.status(400).json({ error: 'El valor de es_especialidad debe ser booleano.' });
+    }
+    payload.es_especialidad = categoriaAsk.es_especialidad;
+  }
+
   if (Object.keys(payload).length === 0) {
-    return res.status(400).json({ error: 'Debe proporcionar nombre o descripción para actualizar.' });
+    return res.status(400).json({
+      error: 'Debe proporcionar nombre, descripción o es_especialidad para actualizar.'
+    });
   }
 
   try {

@@ -4,6 +4,7 @@ class CategoriaSolicitudResolveDTO {
     this.nombre = filaSupabase.nombre;
     this.descripcion = filaSupabase.descripcion;
     this.es_activo = filaSupabase.es_activo;
+    this.es_especialidad = filaSupabase.es_especialidad ?? false;
   }
 }
 

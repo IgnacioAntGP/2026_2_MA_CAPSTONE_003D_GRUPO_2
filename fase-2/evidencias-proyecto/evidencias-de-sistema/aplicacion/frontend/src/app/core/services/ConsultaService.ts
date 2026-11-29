@@ -153,6 +153,7 @@ export class TicketService {
           nombre: cat.nombre,
           descripcion: cat.descripcion || '',
           esActivo: cat.es_activo ?? cat.esActivo ?? true,
+          esEspecialidad: cat.es_especialidad ?? cat.esEspecialidad ?? false,
         }))
       )
     );

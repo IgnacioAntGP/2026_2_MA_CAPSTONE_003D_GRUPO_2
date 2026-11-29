@@ -242,6 +242,16 @@
             ></ion-textarea>
           </div>
 
+          <div class="form-group">
+            <ion-checkbox
+              [(ngModel)]="nuevaCategoria.esEspecialidad"
+              name="esEspecialidad"
+              labelPlacement="end"
+            >
+              Requiere que el ayudante tenga esta asignatura como especialidad
+            </ion-checkbox>
+          </div>
+
           @if (errorCategoria) {
             <ion-note color="danger" role="alert">{{ errorCategoria }}</ion-note>
           }

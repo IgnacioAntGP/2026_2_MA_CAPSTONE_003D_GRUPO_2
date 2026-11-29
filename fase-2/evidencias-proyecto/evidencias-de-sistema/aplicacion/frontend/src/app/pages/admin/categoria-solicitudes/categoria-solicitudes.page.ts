@@ -23,6 +23,7 @@ import {
   IonButtons,
   IonInput,
   IonTextarea,
+  IonCheckbox,
 } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
@@ -65,6 +66,7 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     IonButtons,
     IonInput,
     IonTextarea,
+    IonCheckbox,
     SideMenuComponent,
   ],
 })
@@ -80,6 +82,7 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
   nuevaCategoria = {
     nombre: '',
     descripcion: '',
+    esEspecialidad: false,
   };
 
   public categoriasSolicitud: CategoriaSolicitud[] = [];
@@ -148,6 +151,7 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
     this.nuevaCategoria = {
       nombre: cat.nombre,
       descripcion: cat.descripcion,
+      esEspecialidad: cat.esEspecialidad,
     };
     this.errorCategoria = '';
     this.isModalOpen = true;
@@ -179,6 +183,7 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
     this.nuevaCategoria = {
       nombre: '',
       descripcion: '',
+      esEspecialidad: false,
     };
     this.errorCategoria = '';
 
@@ -205,6 +210,7 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
     const payload: NuevaCategoriaSolicitud = {
       nombre,
       descripcion,
+      esEspecialidad: this.nuevaCategoria.esEspecialidad,
     };
 
     this.isGuardando = true;
