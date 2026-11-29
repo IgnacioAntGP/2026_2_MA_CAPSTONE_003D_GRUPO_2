@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">EntrePares</string>
+    <string name="title_activity_main">EntrePares</string>
+    <string name="package_name">cl.entrepares.app</string>
+    <string name="custom_url_scheme">cl.entrepares.app</string>
+</resources>

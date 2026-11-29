@@ -1,4 +1,10 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject
+} from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -8,6 +14,10 @@ import { IonContent, IonInput, IonButton } from '@ionic/angular';
 
 import { LoginService } from '../../../core/services/LoginService';
 
+import {
+  ConfiguracionConexionService
+} from '../../../core/services/ConfiguracionConexionService';
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.page.html',
@@ -15,10 +25,12 @@ import { LoginService } from '../../../core/services/LoginService';
   standalone: true,
   imports: [FormsModule, IonContent, IonInput, IonButton],
 })
-export class LoginPage {
+export class LoginPage implements OnInit {
+
   private loginService = inject(LoginService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private configuracionConexion = inject(ConfiguracionConexionService);
 
   correo: string = '';
   password: string = '';
@@ -26,20 +38,206 @@ export class LoginPage {
   cargando: boolean = false;
   errorLogin: string = '';
 
-  /** Inserted by Angular inject() migration for backwards compatibility */
-  constructor(...args: unknown[]);
 
-  constructor() {}
+  // CONFIGURACIÓN DE CONEXIÓN
 
-  ingresar() {
-    if (this.cargando) {
+  esAndroid: boolean = false;
+
+  mostrarConfiguracion: boolean = false;
+
+  ipServidor: string = '';
+
+  probandoConexion: boolean = false;
+
+  mensajeConexion: string = '';
+  errorConexion: string = '';
+
+  private ipVerificada: string | null = null;
+
+
+  ngOnInit(): void {
+
+    this.esAndroid =
+      this.configuracionConexion.esAndroid();
+
+    if (this.esAndroid) {
+
+      this.ipServidor =
+        this.configuracionConexion.obtenerIp() ?? '';
+
+      this.mostrarConfiguracion =
+        !this.ipServidor;
+
+    }
+
+  }
+
+
+  alternarConfiguracion(): void {
+
+    if (
+      !this.esAndroid ||
+      this.cargando ||
+      this.probandoConexion
+    ) {
+      return;
+    }
+
+    this.mostrarConfiguracion =
+      !this.mostrarConfiguracion;
+
+    this.ipServidor =
+      this.configuracionConexion.obtenerIp() ?? '';
+
+    this.limpiarPruebaConexion();
+
+  }
+
+
+  limpiarPruebaConexion(): void {
+
+    this.ipVerificada = null;
+
+    this.mensajeConexion = '';
+    this.errorConexion = '';
+
+  }
+
+
+  get conexionVerificada(): boolean {
+
+    return (
+      this.ipVerificada !== null &&
+      this.ipVerificada === this.ipServidor.trim()
+    );
+
+  }
+
+
+  probarConexion(): void {
+
+    if (
+      !this.esAndroid ||
+      this.probandoConexion ||
+      this.cargando
+    ) {
+      return;
+    }
+
+    this.limpiarPruebaConexion();
+
+    const ip = this.ipServidor.trim();
+
+    if (!this.configuracionConexion.validarIp(ip)) {
+
+      this.errorConexion =
+        'Debes ingresar una dirección IP privada válida.';
+
+      return;
+    }
+
+    this.probandoConexion = true;
+
+    this.configuracionConexion
+      .probarConexion(ip)
+      .subscribe({
+
+        next: (conexionExitosa) => {
+
+          this.probandoConexion = false;
+
+          if (conexionExitosa) {
+
+            this.ipVerificada = ip;
+
+            this.mensajeConexion =
+              'Conexión exitosa con el servidor de EntrePares.';
+
+          } else {
+
+            this.errorConexion =
+              'No fue posible conectar con el servidor. Verifica la IP y la conexión de red.';
+
+          }
+
+          this.cdr.detectChanges();
+
+        }
+
+      });
+
+  }
+
+
+  guardarConfiguracion(): void {
+
+    if (
+      !this.esAndroid ||
+      this.probandoConexion ||
+      this.cargando ||
+      !this.conexionVerificada
+    ) {
+      return;
+    }
+
+    this.configuracionConexion.guardarIp(
+      this.ipServidor
+    );
+
+    this.ipServidor =
+      this.configuracionConexion.obtenerIp() ?? '';
+
+    this.password = '';
+    this.errorLogin = '';
+
+    this.mostrarConfiguracion = false;
+
+    this.limpiarPruebaConexion();
+
+  }
+
+
+  // INICIO DE SESIÓN
+
+  ingresar(): void {
+
+    if (this.cargando || this.probandoConexion) {
       return;
     }
 
     this.errorLogin = '';
 
-    if (!this.correo.trim() || !this.password) {
-      this.errorLogin = 'Debes ingresar correo y contraseña.';
+    if (this.esAndroid) {
+
+      if (!this.configuracionConexion.obtenerIp()) {
+
+        this.errorLogin =
+          'Debes configurar la conexión con el servidor.';
+
+        this.mostrarConfiguracion = true;
+
+        return;
+
+      }
+
+      if (this.mostrarConfiguracion) {
+
+        this.errorLogin =
+          'Debes finalizar la configuración de conexión.';
+
+        return;
+
+      }
+
+    }
+
+    if (
+      !this.correo.trim() ||
+      !this.password
+    ) {
+
+      this.errorLogin =
+        'Debes ingresar correo y contraseña.';
 
       return;
     }
@@ -70,5 +268,7 @@ export class LoginPage {
         this.cdr.detectChanges();
       },
     });
+
   }
+
 }

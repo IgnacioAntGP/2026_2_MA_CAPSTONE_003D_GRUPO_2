@@ -329,6 +329,191 @@ $input-border: #d8d1c8;
   text-transform: none;
 }
 
+/* =========================
+   CONFIGURACIÓN DE CONEXIÓN
+   ========================= */
+
+.connection-section {
+  margin-top: 18px;
+  padding-top: 14px;
+
+  border-top: 1px solid $border;
+}
+
+
+.connection-toggle {
+  min-height: 36px;
+
+  margin: 0;
+
+  --background: transparent;
+
+  --background-hover: #{$secondary-soft};
+  --background-focused: #{$secondary-soft};
+  --background-activated: #{$secondary-soft};
+
+  --color: #{$secondary};
+
+  --border-radius: 8px;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-transform: none;
+}
+
+
+.connection-panel {
+  margin-top: 12px;
+  padding: 16px;
+
+  background: $background;
+
+  border: 1px solid $border;
+  border-radius: 10px;
+
+  .form-group {
+    margin-bottom: 8px;
+
+    ion-input {
+      --highlight-color-focused: #{$secondary};
+    }
+
+    ion-input.ion-focused {
+      --border-color: #{$secondary};
+
+      box-shadow:
+        0 0 0 3px
+        rgba(36, 107, 106, 0.07);
+    }
+  }
+}
+
+
+.connection-header {
+  margin-bottom: 16px;
+
+  h3 {
+    margin: 0 0 6px;
+
+    color: $text-primary;
+
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  p {
+    margin: 0;
+
+    color: $text-secondary;
+
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+
+.connection-port {
+  margin: 0 0 16px;
+
+  color: $text-muted;
+
+  font-size: 12px;
+}
+
+
+.connection-test-button {
+  min-height: 40px;
+
+  margin: 0;
+
+  --background: #{$secondary};
+
+  --background-hover: #1e5c5b;
+  --background-focused: #1e5c5b;
+  --background-activated: #194f4e;
+
+  --color: #ffffff;
+
+  --border-radius: 8px;
+  --box-shadow: none;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-transform: none;
+}
+
+
+.connection-save-button {
+  min-height: 40px;
+
+  margin: 12px 0 0;
+
+  --background: transparent;
+
+  --background-hover: #{$secondary-soft};
+  --background-focused: #{$secondary-soft};
+  --background-activated: #{$secondary-soft};
+
+  --color: #{$secondary};
+
+  --border-color: #{$secondary};
+  --border-width: 1px;
+  --border-radius: 8px;
+
+  --box-shadow: none;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-transform: none;
+}
+
+
+.connection-success {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+
+  background: $secondary-soft;
+
+  border-radius: 6px;
+
+  color: $secondary;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+.connection-error {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+
+  background: $primary-soft;
+
+  border-radius: 6px;
+
+  color: $primary;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+.connection-current {
+  margin: 8px 0 0;
+
+  color: $text-muted;
+
+  font-size: 11px;
+  line-height: 1.4;
+
+  text-align: center;
+
+  overflow-wrap: anywhere;
+}
+
 
 /* =========================
    RESPONSIVE

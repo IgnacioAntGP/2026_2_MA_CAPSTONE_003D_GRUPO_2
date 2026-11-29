@@ -1,10 +1,17 @@
+
 import { inject } from '@angular/core';
 
 import {
   HttpInterceptorFn
 } from '@angular/common/http';
 
+import { environment } from '../../../environments/environment';
+
 import { LoginService } from '../services/LoginService';
+
+import {
+  ConfiguracionConexionService
+} from '../services/ConfiguracionConexionService';
 
 export const authInterceptor: HttpInterceptorFn = (
   req,
@@ -14,8 +21,29 @@ export const authInterceptor: HttpInterceptorFn = (
   const loginService =
     inject(LoginService);
 
+  const configuracionConexion =
+    inject(ConfiguracionConexionService);
+
+  const apiUrl =
+    configuracionConexion.esAndroid()
+      ? configuracionConexion.obtenerApiUrl()
+      : environment.apiUrl;
+
+  const esSolicitudApi =
+    !!apiUrl &&
+    (
+      req.url === apiUrl ||
+      req.url.startsWith(`${apiUrl}/`)
+    );
+
+  if (!esSolicitudApi) {
+
+    return next(req);
+
+  }
+
   const esLogin =
-    req.url.includes('/auth/login');
+    req.url === `${apiUrl}/auth/login`;
 
   if (
     esLogin ||
@@ -23,6 +51,7 @@ export const authInterceptor: HttpInterceptorFn = (
   ) {
 
     return next(req);
+
   }
 
   const token =
@@ -31,6 +60,7 @@ export const authInterceptor: HttpInterceptorFn = (
   if (!token) {
 
     return next(req);
+
   }
 
   const requestConToken =
@@ -41,4 +71,5 @@ export const authInterceptor: HttpInterceptorFn = (
     });
 
   return next(requestConToken);
+
 };

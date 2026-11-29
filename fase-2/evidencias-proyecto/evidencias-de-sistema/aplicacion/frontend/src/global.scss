@@ -1226,3 +1226,15 @@ ion-alert.entrepares-alert .alert-button {
 ion-alert.entrepares-alert .alert-button:hover {
   background: #f7ddd5;
 }
+
+
+/* =====================================================
+   ÁREAS SEGURAS - DISPOSITIVOS MÓVILES
+   ===================================================== */
+
+ion-content:has(> .page-container) {
+  --padding-top: var(
+    --safe-area-inset-top,
+    env(safe-area-inset-top, 0px)
+  );
+}
