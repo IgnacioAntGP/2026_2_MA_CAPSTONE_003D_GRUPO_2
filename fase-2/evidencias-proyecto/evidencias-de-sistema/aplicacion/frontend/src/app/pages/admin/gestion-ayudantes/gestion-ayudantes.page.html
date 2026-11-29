@@ -32,6 +32,16 @@
             dentro de EntrePares.
           </p>
 
+          <ion-button
+            class="refresh-button"
+            type="button"
+            fill="outline"
+            [disabled]="cargando"
+            (click)="cargarAyudantes()"
+          >
+            {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+          </ion-button>
+
         </div>
 
         <app-side-menu></app-side-menu>
@@ -255,22 +265,22 @@
               </div>
 
 
-              <!-- MÉTRICA -->
-              <div class="ayudante-metrica">
+              <!-- MÉTRICAS -->
+              <div class="ayudante-metricas">
+                <div class="ayudante-metrica">
+                  <strong>{{ ayudante.estadisticas.ayudantias_finalizadas }}</strong>
+                  <span>Ayudantías finalizadas</span>
+                </div>
 
-                <strong>
+                <div class="ayudante-metrica">
+                  <strong>{{ ayudante.estadisticas.ayudantias_activas }}</strong>
+                  <span>Ayudantías activas</span>
+                </div>
 
-                  {{
-                    ayudante.estadisticas
-                      .ayudantias_finalizadas
-                  }}
-
-                </strong>
-
-                <span>
-                  Ayudantías finalizadas
-                </span>
-
+                <div class="ayudante-metrica">
+                  <strong>{{ ayudante.estadisticas.puntos_reputacion | number:'1.1-1' }}</strong>
+                  <span>Puntos de reputación</span>
+                </div>
               </div>
 
             </div>
@@ -312,6 +322,42 @@
               </span>
 
             </div>
+
+            <!-- EVALUACIONES -->
+            <details class="evaluaciones-panel">
+              <summary>
+                Evaluaciones ({{ ayudante.estadisticas.total_evaluaciones }})
+              </summary>
+
+              <div
+                *ngIf="ayudante.evaluaciones.length > 0; else sinEvaluaciones"
+                class="evaluaciones-lista"
+              >
+                <article
+                  *ngFor="let evaluacion of ayudante.evaluaciones"
+                  class="evaluacion-item"
+                >
+                  <div class="evaluacion-encabezado">
+                    <strong>{{ evaluacion.valoracion }}/5</strong>
+                    <time *ngIf="evaluacion.fechaEvaluacion">
+                      {{ evaluacion.fechaEvaluacion | date:'dd/MM/yyyy' }}
+                    </time>
+                  </div>
+
+                  <p *ngIf="evaluacion.comentario; else sinComentario">
+                    {{ evaluacion.comentario }}
+                  </p>
+
+                  <ng-template #sinComentario>
+                    <p class="evaluacion-sin-comentario">Sin comentario</p>
+                  </ng-template>
+                </article>
+              </div>
+
+              <ng-template #sinEvaluaciones>
+                <p class="evaluaciones-vacias">Este ayudante aún no tiene evaluaciones.</p>
+              </ng-template>
+            </details>
 
           </ion-card-content>
 

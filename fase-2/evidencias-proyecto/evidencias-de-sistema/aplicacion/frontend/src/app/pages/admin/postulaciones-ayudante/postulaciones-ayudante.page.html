@@ -31,6 +31,16 @@
             en ayudantes dentro de EntrePares.
           </p>
 
+          <ion-button
+            class="refresh-button"
+            type="button"
+            fill="outline"
+            [disabled]="cargando"
+            (click)="cargarPostulacionesPendientes()"
+          >
+            {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+          </ion-button>
+
         </div>
 
         <app-side-menu></app-side-menu>

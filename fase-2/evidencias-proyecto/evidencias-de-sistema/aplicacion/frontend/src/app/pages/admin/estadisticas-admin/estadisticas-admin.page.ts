@@ -70,6 +70,7 @@ export class EstadisticasAdminPage
 
     this.solicitudEnCurso = true;
     this.cargando = true;
+    this.cdr.detectChanges();
 
     this.administracionService
       .obtenerEstadisticas()

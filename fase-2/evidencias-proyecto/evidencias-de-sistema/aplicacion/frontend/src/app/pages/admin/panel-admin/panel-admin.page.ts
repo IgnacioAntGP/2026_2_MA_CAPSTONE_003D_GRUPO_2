@@ -1,7 +1,6 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnDestroy,
   OnInit
 } from '@angular/core';
 
@@ -10,16 +9,12 @@ import { RouterLink } from '@angular/router';
 
 import {
   IonContent,
+  IonButton,
   IonIcon,
   IonCard,
   IonCardContent,
   IonBadge
 } from '@ionic/angular';
-
-import {
-  interval,
-  Subscription
-} from 'rxjs';
 
 import { PostulacionService  } from '../../../core/services/PostulacionService';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
@@ -36,6 +31,7 @@ import { addIcons } from 'ionicons';
   standalone: true,
   imports: [
     IonContent,
+    IonButton,
     IonIcon,
     IonCard,
     IonCardContent,
@@ -45,11 +41,11 @@ import { addIcons } from 'ionicons';
     SideMenuComponent
   ]
 })
-export class PanelAdminPage implements OnInit, OnDestroy {
+export class PanelAdminPage implements OnInit {
 
   postulacionesPendientes: PostulacionAyudante[] = [];
 
-  private refrescoSubscription?: Subscription;
+  cargando: boolean = false;
 
   menuAbierto = false;
 
@@ -67,22 +63,17 @@ export class PanelAdminPage implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-
-    // Primera carga del resumen
     this.cargarPostulacionesPendientes();
-
-    // Mantener actualizado el contador
-    this.refrescoSubscription =
-      interval(5000).subscribe(() => {
-
-        this.cargarPostulacionesPendientes();
-
-      });
-
   }
 
 
   cargarPostulacionesPendientes() {
+    if (this.cargando) {
+      return;
+    }
+
+    this.cargando = true;
+    this.cdr.detectChanges();
 
     this.postulacionService
       .obtenerPostulacionesPendientes()
@@ -91,6 +82,7 @@ export class PanelAdminPage implements OnInit, OnDestroy {
         next: (data) => {
 
           this.postulacionesPendientes = [...data];
+          this.cargando = false;
 
           this.cdr.detectChanges();
 
@@ -103,20 +95,14 @@ export class PanelAdminPage implements OnInit, OnDestroy {
             error
           );
 
+          this.cargando = false;
+          this.cdr.detectChanges();
+
         }
 
       });
 
   }
-
-
-  ngOnDestroy() {
-
-    this.refrescoSubscription?.unsubscribe();
-
-  }
-
-
   toggleMenu() {
 
     this.menuAbierto = !this.menuAbierto;

@@ -99,6 +99,57 @@
         </ion-card-content>
       </ion-card>
 
+      <ion-card
+        *ngIf="reputacionBaja"
+        class="reputacion-alerta"
+        role="alert"
+      >
+        <ion-card-content>
+          <strong>Tu reputación es baja</strong>
+          <p>
+            Tu puntaje actual es {{ metricas.evaluacion }}. Si necesitas apoyo,
+            puedes contactar a un administrador:
+          </p>
+
+          <p *ngIf="cargandoContactosAdministradores">
+            Cargando contactos...
+          </p>
+
+          <div
+            *ngIf="contactosAdministradores.length > 0"
+            class="contactos-administradores"
+          >
+            <a
+              *ngFor="let correo of contactosAdministradores"
+              [href]="'mailto:' + correo"
+            >
+              {{ correo }}
+            </a>
+          </div>
+
+          <p
+            *ngIf="
+              !cargandoContactosAdministradores &&
+              errorContactosAdministradores
+            "
+            class="contactos-error"
+          >
+            No fue posible cargar los correos de contacto.
+          </p>
+
+          <p
+            *ngIf="
+              !cargandoContactosAdministradores &&
+              !errorContactosAdministradores &&
+              contactosAdministradores.length === 0
+            "
+            class="contactos-error"
+          >
+            No hay correos de administradores disponibles.
+          </p>
+        </ion-card-content>
+      </ion-card>
+
       <!-- ACTIVIDAD COMUNIDAD -->
       <ion-card class="panel-card comunidad-card">
         <ion-card-content>

@@ -55,8 +55,16 @@ export class PanelAyudantePage implements OnInit {
     pendientes: 0,
     activas: 0,
     finalizadas: 0,
-    evaluacion: '4.9',
+    evaluacion: 'N/A',
   };
+
+  reputacionBaja = false;
+
+  contactosAdministradores: string[] = [];
+
+  cargandoContactosAdministradores = false;
+
+  errorContactosAdministradores = false;
 
   publicacionesComunidad: PublicacionComunidad[] = [];
 
@@ -85,6 +93,11 @@ export class PanelAyudantePage implements OnInit {
     this.especialidades = [];
     this.cargandoEspecialidades = false;
     this.errorEspecialidades = false;
+    this.metricas.evaluacion = 'N/A';
+    this.reputacionBaja = false;
+    this.contactosAdministradores = [];
+    this.cargandoContactosAdministradores = false;
+    this.errorContactosAdministradores = false;
     this.cargarMetaData();
   }
 
@@ -158,10 +171,18 @@ export class PanelAyudantePage implements OnInit {
 
         if (stats) {
           this.metricas.finalizadas = stats.ayudantias_finalizadas ?? 0;
+          const puntosReputacion = Number(stats.puntos_reputacion);
           this.metricas.evaluacion =
-            stats.promedio_valoracion != null
-              ? Number(stats.promedio_valoracion).toFixed(1)
+            Number.isFinite(puntosReputacion)
+              ? puntosReputacion.toFixed(1)
               : 'N/A';
+          this.reputacionBaja =
+            Number.isFinite(puntosReputacion) &&
+            puntosReputacion <= 3.1;
+
+          if (this.reputacionBaja) {
+            this.cargarCorreosAdministradores();
+          }
         }
 
         this.cdr.markForCheck();
@@ -172,6 +193,25 @@ export class PanelAyudantePage implements OnInit {
         this.errorEspecialidades = true;
         console.error('Error al cargar estadísticas del perfil:', error);
         this.cdr.markForCheck();
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private cargarCorreosAdministradores() {
+    this.cargandoContactosAdministradores = true;
+    this.errorContactosAdministradores = false;
+
+    this.ayudanteService.obtenerCorreosAdministradores().subscribe({
+      next: (correos) => {
+        this.contactosAdministradores = correos;
+        this.cargandoContactosAdministradores = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error al cargar correos de administradores:', error);
+        this.errorContactosAdministradores = true;
+        this.cargandoContactosAdministradores = false;
         this.cdr.detectChanges();
       },
     });

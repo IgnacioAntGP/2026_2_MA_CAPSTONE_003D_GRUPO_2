@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { Evaluacion } from '../../models/IEvaluacion';
 
 export interface EspecialidadAyudante {
   id_asignatura: number;
@@ -11,7 +12,9 @@ export interface EspecialidadAyudante {
 }
 
 export interface EstadisticasAyudante {
+  ayudantias_activas: number;
   ayudantias_finalizadas: number;
+  puntos_reputacion: number;
   total_evaluaciones: number;
   promedio_valoracion: number | null;
 }
@@ -31,6 +34,8 @@ export interface PerfilPublicoAyudante {
 
   especialidades: EspecialidadAyudante[];
 
+  evaluaciones: Evaluacion[];
+
   estadisticas: EstadisticasAyudante;
 }
 
@@ -49,6 +54,14 @@ export class AyudanteService {
 
   obtenerTodos(): Observable<PerfilPublicoAyudante[]> {
     return this.http.get<PerfilPublicoAyudante[]>(`${this.apiUrl}/ayudantes`);
+  }
+
+  obtenerCorreosAdministradores(): Observable<string[]> {
+    return this.http
+      .get<{ correos: string[] }>(
+        `${this.apiUrl}/ayudantes/contactos-administradores`
+      )
+      .pipe(map((respuesta) => respuesta.correos));
   }
 
   obtenerPerfilPublico(idUsuario: number): Observable<PerfilPublicoAyudante> {

@@ -247,6 +247,60 @@ class UsuarioAdapter {
       }));
   }
 
+  async obtenerCorreosAdministradoresAsync() {
+    const { data: roles, error: errorRoles } = await supabase
+      .from('rol')
+      .select('id_rol')
+      .ilike('nombre', 'ADMINISTRADOR');
+
+    if (errorRoles) {
+      throw errorRoles;
+    }
+
+    const idsRoles = (roles || []).map((rol) => rol.id_rol);
+    if (idsRoles.length === 0) {
+      return [];
+    }
+
+    const { data: asignaciones, error: errorAsignaciones } = await supabase
+      .from('usuario_rol')
+      .select('id_usuario')
+      .in('id_rol', idsRoles);
+
+    if (errorAsignaciones) {
+      throw errorAsignaciones;
+    }
+
+    const idsUsuarios = [
+      ...new Set((asignaciones || []).map((asignacion) => asignacion.id_usuario))
+    ];
+    if (idsUsuarios.length === 0) {
+      return [];
+    }
+
+    const { data: usuarios, error: errorUsuarios } = await supabase
+      .from('usuario')
+      .select('correo')
+      .in('id_usuario', idsUsuarios)
+      .eq('es_activo', true);
+
+    if (errorUsuarios) {
+      throw errorUsuarios;
+    }
+
+    return [
+      ...new Set(
+        (usuarios || [])
+          .map((usuario) =>
+            typeof usuario.correo === 'string'
+              ? usuario.correo.trim()
+              : ''
+          )
+          .filter(Boolean)
+      )
+    ].sort();
+  }
+
   async buscarPorIdAsync(id_usuario, { soloActivos = false } = {}) {
     let query = supabase.from('usuario').select(SELECT_USUARIO_CRUD).eq('id_usuario', id_usuario);
 

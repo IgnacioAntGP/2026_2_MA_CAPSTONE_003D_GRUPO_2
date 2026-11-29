@@ -1,7 +1,6 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnDestroy,
   OnInit
 } from '@angular/core';
 
@@ -17,11 +16,6 @@ import {
   IonNote,
   IonSpinner
 } from '@ionic/angular';
-
-import {
-  interval,
-  Subscription
-} from 'rxjs';
 
 import { PostulacionService  } from '../../../core/services/PostulacionService';
 import { EspecialidadService } from '../../../core/services/EspecialidadService';
@@ -48,16 +42,13 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     SideMenuComponent
   ]
 })
-export class PostulacionesAyudantePage implements OnInit, OnDestroy {
+export class PostulacionesAyudantePage implements OnInit {
 
   postulacionesPendientes: PostulacionAyudante[] = [];
 
   especialidadesPorUsuario: { [idUsuario: number]: IObtenerEspecialidadesResolve[] } = {};
 
   cargando: boolean = false;
-
-  private refrescoSubscription?: Subscription;
-
 
   constructor(
     private postulacionService: PostulacionService,
@@ -67,25 +58,17 @@ export class PostulacionesAyudantePage implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-
-    // Primera carga
     this.cargarPostulacionesPendientes();
-
-    // Refresco automático cada 5 segundos
-    this.refrescoSubscription =
-      interval(5000).subscribe(() => {
-
-        this.cargarPostulacionesPendientes(false);
-
-      });
-
   }
 
 
-  cargarPostulacionesPendientes(mostrarCarga: boolean = true) {
-    if (mostrarCarga) {
-      this.cargando = true;
+  cargarPostulacionesPendientes() {
+    if (this.cargando) {
+      return;
     }
+
+    this.cargando = true;
+    this.cdr.detectChanges();
 
     this.postulacionService.obtenerPostulacionesPendientes().subscribe({
       next: (data) => {
@@ -127,7 +110,6 @@ export class PostulacionesAyudantePage implements OnInit, OnDestroy {
         );
 
         this.cdr.detectChanges();
-        this.cargarPostulacionesPendientes(false);
       },
       error: (error) => {
         console.error('Error al aprobar postulación:', error);
@@ -145,19 +127,10 @@ export class PostulacionesAyudantePage implements OnInit, OnDestroy {
         );
 
         this.cdr.detectChanges();
-        this.cargarPostulacionesPendientes(false);
       },
       error: (error) => {
         console.error('Error al rechazar postulación:', error);
       }
     });
   }
-
-
-  ngOnDestroy() {
-
-    this.refrescoSubscription?.unsubscribe();
-
-  }
-
 }

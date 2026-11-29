@@ -14,6 +14,9 @@ class ObtenerAyudanteResolveDTO {
       rawBody.descripcion != null
         ? String(rawBody.descripcion)
         : null;
+
+    this.puntos_reputacion =
+      Number(rawBody.puntos_reputacion ?? 0);
   }
 }
 
@@ -23,7 +26,8 @@ class ObtenerPerfilPublicoAyudanteResolveDTO {
     ayudante = {},
     usuario = {},
     especialidades = [],
-    estadisticas = {}
+    estadisticas = {},
+    evaluaciones = []
   } = {}) {
 
     this.id_ayudante =
@@ -50,6 +54,10 @@ class ObtenerPerfilPublicoAyudanteResolveDTO {
     this.institucion =
       usuario.institucion ?? null;
 
+    this.evaluaciones = Array.isArray(evaluaciones)
+      ? evaluaciones
+      : [];
+
     this.especialidades =
       especialidades.map(
         (especialidad) => ({
@@ -68,8 +76,14 @@ class ObtenerPerfilPublicoAyudanteResolveDTO {
       );
 
     this.estadisticas = {
+      ayudantias_activas:
+        estadisticas.ayudantias_activas ?? 0,
+
       ayudantias_finalizadas:
         estadisticas.ayudantias_finalizadas ?? 0,
+
+      puntos_reputacion:
+        estadisticas.puntos_reputacion ?? ayudante.puntos_reputacion ?? 0,
 
       total_evaluaciones:
         estadisticas.total_evaluaciones ?? 0,

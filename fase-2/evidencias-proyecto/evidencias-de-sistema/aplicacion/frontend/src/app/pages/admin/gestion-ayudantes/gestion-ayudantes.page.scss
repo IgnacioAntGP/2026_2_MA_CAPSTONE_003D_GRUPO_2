@@ -149,6 +149,13 @@ ion-content {
   }
 }
 
+.refresh-button {
+  margin-top: 14px;
+  --border-color: #{$primary};
+  --color: #{$primary};
+  text-transform: none;
+}
+
 .summary-item {
   display: flex;
   align-items: center;
@@ -463,6 +470,12 @@ ion-content {
   }
 }
 
+.ayudante-metricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
 
 /* =========================
    ESPECIALIDADES
@@ -517,6 +530,62 @@ ion-content {
 .sin-especialidades {
   color: $text-muted;
 
+  font-size: 11px;
+}
+
+.evaluaciones-panel {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid $border;
+
+  summary {
+    color: $secondary;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+.evaluaciones-lista {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.evaluacion-item {
+  padding: 10px 12px;
+  border: 1px solid $border;
+  border-radius: 9px;
+  background: #faf9f7;
+
+  p {
+    margin: 6px 0 0;
+    color: $text-secondary;
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+}
+
+.evaluacion-encabezado {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+
+  strong {
+    color: $primary;
+    font-size: 13px;
+  }
+
+  time {
+    color: $text-muted;
+    font-size: 11px;
+  }
+}
+
+.evaluacion-item p.evaluacion-sin-comentario,
+.evaluaciones-vacias {
+  color: $text-muted;
   font-size: 11px;
   font-style: italic;
 }
