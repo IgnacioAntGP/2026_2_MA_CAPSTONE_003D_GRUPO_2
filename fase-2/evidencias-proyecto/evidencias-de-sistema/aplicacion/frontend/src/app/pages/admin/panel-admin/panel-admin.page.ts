@@ -23,7 +23,7 @@ import {
 
 import { PostulacionService  } from '../../../core/services/PostulacionService';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { hammerOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -19,13 +19,15 @@ import { NotificacionesComponent } from '../notificaciones/notificaciones.compon
 
 @Component({
   selector: 'app-side-menu',
-  templateUrl: './side-menu.page.html',
-  styleUrls: ['./side-menu.page.scss'],
+  templateUrl: './side-menu.component.html',
+  styleUrls: ['./side-menu.component.scss'],
   standalone: true,
   imports: [RouterLink, IonButton, IonIcon, NotificacionesComponent],
 })
-export class SideMenuComponent {
+export class SideMenuComponent implements OnInit {
   menuAbierto = false;
+  rolesUsuario: string[] = [];
+  idUsuarioActual: number | null = null;
 
   constructor(
     private loginService: LoginService,
@@ -45,12 +47,23 @@ export class SideMenuComponent {
     });
   }
 
+  ngOnInit(): void {
+    this.sincronizarRoles();
+    this.idUsuarioActual = this.loginService.obtenerIdUsuario();
+  }
+
   alternarMenu(): void {
     this.menuAbierto = !this.menuAbierto;
   }
 
   cerrarMenu(): void {
     this.menuAbierto = false;
+  }
+
+  private sincronizarRoles(): void {
+    this.rolesUsuario = this.loginService
+      .obtenerRoles()
+      .map((rol) => rol.nombre.trim().toUpperCase());
   }
 
   cerrarSesion(): void {

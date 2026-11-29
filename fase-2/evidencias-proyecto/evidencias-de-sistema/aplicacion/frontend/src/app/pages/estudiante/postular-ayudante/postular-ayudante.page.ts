@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
 
 import { PostulacionService } from '../../../core/services/PostulacionService';
 import { AsignaturaService } from '../../../core/services/AsignaturaService';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
 import { IAsignatura } from '../../../models/IAsignatura';
 import { LoginService } from '../../../core/services/LoginService';

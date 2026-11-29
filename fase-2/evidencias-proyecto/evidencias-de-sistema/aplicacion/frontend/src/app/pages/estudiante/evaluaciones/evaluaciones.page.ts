@@ -13,7 +13,7 @@ import {
 } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { TicketService } from '../../../core/services/ConsultaService';
 import { LoginService } from '../../../core/services/LoginService';

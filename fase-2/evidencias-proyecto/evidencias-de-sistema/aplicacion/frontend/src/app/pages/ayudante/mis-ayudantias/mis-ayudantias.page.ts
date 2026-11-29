@@ -12,7 +12,7 @@ import type {
   EstadoSolicitudAyudantia,
   SolicitudAyudantia
 } from '../../../models/ISolicitudAyudantia';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import {
   IonContent,

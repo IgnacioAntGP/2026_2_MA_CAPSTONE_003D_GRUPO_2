@@ -11,7 +11,7 @@ import type {
   RolAsignableUsuario,
   UsuarioResponse
 } from '../../../models/IUsuario';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 interface DatosUsuario {
   nombre: string;

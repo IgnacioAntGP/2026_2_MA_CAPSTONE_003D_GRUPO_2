@@ -31,7 +31,7 @@ import {
 
 import {
   SideMenuComponent
-} from '../../../shared/components/side-menu/side-menu.page';
+} from '../../../shared/components/side-menu/side-menu.component';
 
 
 @Component({

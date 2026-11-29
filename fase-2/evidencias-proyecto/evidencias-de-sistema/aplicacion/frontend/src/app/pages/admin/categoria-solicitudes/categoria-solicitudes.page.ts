@@ -47,7 +47,7 @@ import {
 import { Subscription } from 'rxjs';
 
 import { AdministracionService } from '../../../core/services/AdministracionService';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 
 @Component({
