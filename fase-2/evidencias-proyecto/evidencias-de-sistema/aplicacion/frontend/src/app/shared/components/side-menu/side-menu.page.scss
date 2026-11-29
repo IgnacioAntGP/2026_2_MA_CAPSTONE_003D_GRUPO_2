@@ -698,6 +698,31 @@ ion-button.close-notification-button {
   background: $secondary-soft;
 }
 
+.notification-item.notification-evaluation {
+  border-left:
+    3px solid $primary;
+
+  background:
+    rgba($primary, 0.045);
+}
+
+.notification-item.notification-evaluation.notification-unread {
+  background: $primary-soft;
+}
+
+.notification-item.notification-evaluation {
+
+  .notification-icon {
+    background: $primary-soft;
+
+    color: $primary;
+  }
+
+  .notification-title-row strong {
+    color: $text-primary;
+  }
+}
+
 
 .notification-item-top {
   display: flex;
@@ -798,6 +823,25 @@ ion-button.close-notification-button {
     font-size: 10px;
     font-weight: 600;
   }
+}
+
+.notification-action {
+  display: inline-flex;
+
+  margin:
+    0 0 8px;
+
+  padding:
+    3px 8px;
+
+  border-radius: 999px;
+
+  background: $primary-soft;
+
+  color: $primary;
+
+  font-size: 10px;
+  font-weight: 700;
 }
 
 

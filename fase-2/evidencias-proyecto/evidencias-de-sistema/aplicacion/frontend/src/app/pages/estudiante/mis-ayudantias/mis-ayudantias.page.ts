@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -41,7 +41,7 @@ import { LoginService } from '../../../core/services/LoginService';
     SideMenuComponent,
   ],
 })
-export class MisAyudantiasPage implements OnInit {
+export class MisAyudantiasPage {
   tutorias: MisTutoria[] = [];
 
   idUsuarioActual: number | null = null;
@@ -54,7 +54,7 @@ export class MisAyudantiasPage implements OnInit {
     private loginService: LoginService,
   ) {}
 
-  ngOnInit() {
+  ionViewWillEnter(): void {
     this.cargarMisTutorias();
   }
 

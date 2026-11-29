@@ -23,6 +23,10 @@ export interface ConsultaNotificacion {
   asignatura: AsignaturaNotificacion | null;
 }
 
+export interface AyudantiaNotificacion {
+  id_ayudantia: number;
+  estado: string;
+}
 
 export interface SolicitudNotificacion {
   id_solicitud: number;
@@ -33,6 +37,8 @@ export interface SolicitudNotificacion {
   ayudante: AyudanteActualNotificacion | null;
 
   consulta: ConsultaNotificacion | null;
+
+  ayudantia: AyudantiaNotificacion | null;
 }
 
 

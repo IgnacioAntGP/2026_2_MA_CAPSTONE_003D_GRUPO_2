@@ -117,6 +117,9 @@
         class="notification-item"
         *ngFor="let notificacion of notificaciones"
         [class.notification-unread]="!notificacion.leida"
+        [class.notification-evaluation]="
+          notificacion.tipo === 'AYUDANTIA_FINALIZADA'
+        "
         role="button"
         tabindex="0"
         (click)="seleccionarNotificacion(notificacion)"
@@ -125,7 +128,13 @@
         <div class="notification-item-top">
           <!-- ICONO -->
           <div class="notification-icon">
-            <ion-icon name="notifications-outline"></ion-icon>
+            <ion-icon
+              [name]="
+                notificacion.tipo === 'AYUDANTIA_FINALIZADA'
+                  ? 'star-outline'
+                  : 'notifications-outline'
+              "
+            ></ion-icon>
           </div>
 
           <!-- CONTENIDO -->
@@ -137,6 +146,13 @@
             </div>
 
             <p>{{ notificacion.mensaje }}</p>
+
+            <span
+              class="notification-action"
+              *ngIf="notificacion.tipo === 'AYUDANTIA_FINALIZADA'"
+            >
+              Evaluar ayudantía
+            </span>
 
             <!-- CONTEXTO -->
             <div class="notification-context">

@@ -424,3 +424,57 @@ ion-content {
   }
 
 }
+
+.evaluacion-realizada-clickable {
+  cursor: pointer;
+
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.evaluacion-meta {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+
+.fecha {
+  color: $text-muted;
+
+  font-size: 12px;
+}
+
+
+.detalle-indicador {
+  color: $text-muted;
+
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+
+  transition:
+    transform 0.15s ease,
+    color 0.15s ease;
+}
+
+
+.evaluacion-realizada-clickable:active {
+
+  .detalle-indicador {
+    transform: translateX(2px);
+
+    color: $primary;
+  }
+}
+
+
+.calificacion {
+  margin-top: 12px;
+}

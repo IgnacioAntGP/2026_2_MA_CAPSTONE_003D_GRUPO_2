@@ -20,7 +20,7 @@
         </h1>
 
         <p>
-          Revisa y evalúa las tutorías que has realizado.
+          Revisa y evalúa las ayudantías que has realizado.
         </p>
 
       </div>
@@ -33,124 +33,280 @@
     <main class="page-content page-wide">
 
       <!-- =========================
-           PENDIENTES
+           CARGANDO
            ========================= -->
 
-      <section class="evaluaciones-section">
+      <ion-card
+        class="evaluacion-card"
+        *ngIf="cargando"
+      >
 
-        <h2>
-          Pendientes de evaluación
-        </h2>
+        <ion-card-content>
 
-        <ion-card class="evaluacion-card">
+          <p class="descripcion">
+            Cargando evaluaciones...
+          </p>
 
-          <ion-card-header>
+        </ion-card-content>
 
-            <ion-card-title>
-              ¿Cómo puedo recorrer una lista en Java?
-            </ion-card-title>
-
-            <div class="evaluacion-header">
-
-              <ion-chip class="asignatura-chip">
-                Programación
-              </ion-chip>
-
-              <ion-badge class="estado-badge pendiente">
-                Pendiente de evaluación
-              </ion-badge>
-
-            </div>
-
-          </ion-card-header>
-
-
-          <ion-card-content>
-
-            <p class="descripcion">
-              Tutoría realizada recientemente.
-            </p>
-
-            <div class="evaluacion-actions">
-
-              <ion-button
-                class="primary-button"
-                type="button"
-                routerLink="/evaluar-tutoria"
-              >
-                Evaluar tutoría
-              </ion-button>
-
-            </div>
-
-          </ion-card-content>
-
-        </ion-card>
-
-      </section>
+      </ion-card>
 
 
       <!-- =========================
-           REALIZADAS
+           ERROR
            ========================= -->
 
-      <section class="evaluaciones-section">
+      <ion-card
+        class="evaluacion-card"
+        *ngIf="!cargando && errorCarga"
+      >
 
-        <h2>
-          Evaluaciones realizadas
-        </h2>
+        <ion-card-content>
 
-        <ion-card class="evaluacion-card">
+          <p class="descripcion">
+            {{ errorCarga }}
+          </p>
 
-          <ion-card-header>
+        </ion-card-content>
 
-            <ion-card-title>
-              Problema con una consulta SQL
-            </ion-card-title>
-
-            <div class="evaluacion-header">
-
-              <ion-chip class="asignatura-chip">
-                Bases de Datos
-              </ion-chip>
-
-              <ion-note class="fecha">
-                Hace 5 días
-              </ion-note>
-
-            </div>
-
-          </ion-card-header>
+      </ion-card>
 
 
-          <ion-card-content>
+      <ng-container
+        *ngIf="!cargando && !errorCarga"
+      >
 
-            <div class="calificacion">
+        <!-- =========================
+             PENDIENTES
+             ========================= -->
 
-              <div class="estrellas">
-                <span>★</span>
-                <span>★</span>
-                <span>★</span>
-                <span>★</span>
-                <span>★</span>
+        <section class="evaluaciones-section">
+
+          <h2>
+            Pendientes de evaluación
+          </h2>
+
+
+          <!-- SIN PENDIENTES -->
+
+          <ion-card
+            class="evaluacion-card"
+            *ngIf="pendientes.length === 0"
+          >
+
+            <ion-card-content>
+
+              <p class="descripcion">
+                No tienes ayudantías pendientes de evaluación.
+              </p>
+
+            </ion-card-content>
+
+          </ion-card>
+
+
+          <!-- PENDIENTES REALES -->
+
+          <ion-card
+            class="evaluacion-card"
+            *ngFor="let tutoria of pendientes"
+          >
+
+            <ion-card-header>
+
+              <ion-card-title>
+                {{ tutoria.titulo }}
+              </ion-card-title>
+
+              <div class="evaluacion-header">
+
+                <ion-chip class="asignatura-chip">
+                  {{ tutoria.asignatura }}
+                </ion-chip>
+
+                <ion-badge class="estado-badge pendiente">
+                  Pendiente de evaluación
+                </ion-badge>
+
               </div>
 
-              <span class="nota">
-                4,8 / 5
-              </span>
+            </ion-card-header>
 
-            </div>
 
-            <p class="comentario">
-              La explicación fue clara y me ayudó a entender
-              el problema con la consulta.
-            </p>
+            <ion-card-content>
 
-          </ion-card-content>
+              <p class="descripcion">
+                Ayudantía realizada con
+                <strong>{{ tutoria.ayudante || 'Ayudante no disponible' }}</strong>.
+              </p>
 
-        </ion-card>
+              <p
+                class="descripcion"
+                *ngIf="tutoria.ayudantia?.fecha_fin"
+              >
+                Finalizada el
+                {{
+                  tutoria.ayudantia.fecha_fin
+                    | date:'dd/MM/yyyy · HH:mm'
+                }}.
+              </p>
 
-      </section>
+
+              <div class="evaluacion-actions">
+
+                <ion-button
+                  class="primary-button"
+                  type="button"
+                  [routerLink]="[
+                    '/evaluar-tutoria',
+                    tutoria.ayudantia?.id_ayudantia
+                  ]"
+                >
+                  Evaluar ayudantía
+                </ion-button>
+
+              </div>
+
+            </ion-card-content>
+
+          </ion-card>
+
+        </section>
+
+
+        <!-- =========================
+             REALIZADAS
+             ========================= -->
+
+        <section class="evaluaciones-section">
+
+          <h2>
+            Evaluaciones realizadas
+          </h2>
+
+
+          <!-- SIN REALIZADAS -->
+
+          <ion-card
+            class="evaluacion-card"
+            *ngIf="realizadas.length === 0"
+          >
+
+            <ion-card-content>
+
+              <p class="descripcion">
+                Todavía no has realizado evaluaciones.
+              </p>
+
+            </ion-card-content>
+
+          </ion-card>
+
+
+          <!-- REALIZADAS REALES -->
+
+          <ion-card
+            class="evaluacion-card evaluacion-realizada-clickable"
+            *ngFor="let tutoria of realizadas"
+            [routerLink]="[
+              '/evaluar-tutoria',
+              tutoria.ayudantia?.id_ayudantia
+            ]"
+            role="button"
+            tabindex="0"
+          >
+
+            <ion-card-header>
+
+              <div class="evaluacion-header">
+
+                <ion-chip class="asignatura-chip">
+                  {{ tutoria.asignatura }}
+                </ion-chip>
+
+                <div class="evaluacion-meta">
+
+                  <ion-note
+                    class="fecha"
+                    *ngIf="tutoria.ayudantia?.evaluacion?.fecha_evaluacion"
+                  >
+                    {{
+                      tutoria.ayudantia.evaluacion.fecha_evaluacion
+                        | date:'dd/MM/yyyy · HH:mm'
+                    }}
+                  </ion-note>
+
+                  <span class="detalle-indicador">
+                    ›
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <ion-card-title>
+                {{ tutoria.titulo }}
+              </ion-card-title>
+
+            </ion-card-header>
+
+
+            <ion-card-content>
+
+              <p class="descripcion">
+                Ayudantía realizada con
+                <strong>{{ tutoria.ayudante || 'Ayudante no disponible' }}</strong>.
+              </p>
+
+
+              <div class="calificacion">
+
+                <div class="estrellas">
+
+                  <span
+                    *ngFor="let estrella of [1, 2, 3, 4, 5]"
+                  >
+                    {{
+                      estrella <=
+                      (tutoria.ayudantia?.evaluacion?.valoracion || 0)
+                        ? '★'
+                        : '☆'
+                    }}
+                  </span>
+
+                </div>
+
+                <span class="nota">
+                  {{
+                    tutoria.ayudantia?.evaluacion?.valoracion
+                  }} / 5
+                </span>
+
+              </div>
+
+
+              <p
+                class="comentario"
+                *ngIf="tutoria.ayudantia?.evaluacion?.comentario"
+              >
+                {{ tutoria.ayudantia.evaluacion.comentario }}
+              </p>
+
+              <p
+                class="comentario"
+                *ngIf="!tutoria.ayudantia?.evaluacion?.comentario"
+              >
+                Sin comentario.
+              </p>
+
+            </ion-card-content>
+
+          </ion-card>
+
+        </section>
+
+      </ng-container>
 
     </main>
 

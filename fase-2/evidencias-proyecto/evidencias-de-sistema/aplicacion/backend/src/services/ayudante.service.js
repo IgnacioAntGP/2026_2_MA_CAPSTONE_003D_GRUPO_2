@@ -8,6 +8,8 @@ const solicitudAdapter = require('../adapters/solicitud.adapter');
 
 const ayudantiaAdapter = require('../adapters/ayudantia.adapter');
 
+const evaluacionAdapter = require('../adapters/evaluacion.adapter');
+
 const { ObtenerPerfilPublicoAyudanteResolveDTO } = require('../dtos/ayudante/ayudante.resolve.dto');
 
 class AyudanteService {
@@ -40,24 +42,43 @@ class AyudanteService {
     const ayudantiasFinalizadas =
       await ayudantiaAdapter.obtenerFinalizadasPorSolicitudes(idsSolicitudes);
 
-    // 6. Métricas disponibles actualmente
+    // 6. Obtener evaluaciones asociadas
+    const idsAyudantias = ayudantiasFinalizadas
+      .map((ayudantia) => ayudantia.idAyudantia)
+      .filter((idAyudantia) => idAyudantia !== null);
+
+    const evaluaciones =
+      await evaluacionAdapter.obtenerPorAyudantias(idsAyudantias);
+
+
+    // 7. Calcular métricas
+    const totalEvaluaciones = evaluaciones.length;
+
+    const promedioValoracion =
+      totalEvaluaciones > 0
+        ? Number(
+            (
+              evaluaciones.reduce(
+                (total, evaluacion) =>
+                  total + evaluacion.valoracion,
+                0
+              ) / totalEvaluaciones
+            ).toFixed(1)
+          )
+        : null;
+
     const estadisticas = {
-      ayudantias_finalizadas: ayudantiasFinalizadas.length,
+      ayudantias_finalizadas:
+        ayudantiasFinalizadas.length,
 
-      /*
-       * Evaluaciones quedan fuera
-       * del alcance actual.
-       *
-       * Conservamos las propiedades
-       * para no modificar el contrato
-       * del endpoint ni del frontend.
-       */
-      total_evaluaciones: 0,
+      total_evaluaciones:
+        totalEvaluaciones,
 
-      promedio_valoracion: null
+      promedio_valoracion:
+        promedioValoracion
     };
 
-    // 7. Construcción del perfil público
+    // 8. Construcción del perfil público
     return new ObtenerPerfilPublicoAyudanteResolveDTO({
       ayudante,
       usuario,
