@@ -76,6 +76,18 @@
               </ion-button>
             </div>
             }
+
+            @if(estadoVisible(m) === 'FINALIZADA'){
+            <div class="perfil-actions">
+              <ion-button
+                class="primary-button"
+                type="button"
+                (click)="irAGestionActividades(m.ayudantia?.id_ayudantia)"
+              >
+                Ver ayudantía
+              </ion-button>
+            </div>
+            }
           </ion-card-content>
         </ion-card>
         }
