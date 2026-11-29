@@ -80,8 +80,6 @@ export class MisPublicacionesPage implements OnInit {
         this.publicaciones = data;
 
         this.cdr.markForCheck();
-
-        console.log('Mis publicaciones:', data);
       },
       error: (error) => {
         console.error('Error al cargar mis publicaciones:', error);

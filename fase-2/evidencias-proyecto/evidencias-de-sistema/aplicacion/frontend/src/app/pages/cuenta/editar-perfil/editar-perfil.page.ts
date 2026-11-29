@@ -93,7 +93,6 @@ export class EditarPerfilPage implements OnInit {
 
         this.cdr.markForCheck();
 
-        console.log('Perfil cargado para edición:', data);
       },
 
       error: (error) => {
@@ -118,8 +117,6 @@ export class EditarPerfilPage implements OnInit {
       .actualizarPerfil(this.carrera.trim(), this.semestre, this.institucion.trim())
       .subscribe({
         next: (respuesta) => {
-          console.log('Perfil actualizado:', respuesta);
-
           this.router.navigate(['/mi-perfil']);
         },
 

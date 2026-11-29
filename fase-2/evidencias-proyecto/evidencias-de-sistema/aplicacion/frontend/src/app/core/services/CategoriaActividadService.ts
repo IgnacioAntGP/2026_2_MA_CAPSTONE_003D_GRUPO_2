@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ICategoriaActividad } from '../../models/ICategoriaActividad';
 
@@ -18,8 +18,8 @@ export class CategoriaActividadService {
   constructor() {}
 
   obtenerCategoriasActividad(): Observable<ICategoriaActividad[]> {
-    return this.http
-      .get<ICategoriaActividad[]>(`${this.apiUrl}/categorias-actividades`)
-      .pipe(tap((data) => console.log('payload obtenerCategoriasActividad (datos reales):', data)));
+    return this.http.get<ICategoriaActividad[]>(
+      `${this.apiUrl}/categorias-actividades`
+    );
   }
 }

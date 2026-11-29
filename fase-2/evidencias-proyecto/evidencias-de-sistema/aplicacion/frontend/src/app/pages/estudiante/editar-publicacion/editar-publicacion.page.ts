@@ -81,8 +81,6 @@ export class EditarPublicacionPage implements OnInit {
         this.idAsignatura = this.obtenerIdAsignatura(data.asignatura ?? '');
 
         this.cdr.markForCheck();
-
-        console.log('Consulta cargada para edición:', data);
       },
 
       error: (error) => {
@@ -110,9 +108,7 @@ export class EditarPublicacionPage implements OnInit {
         this.descripcion.trim()
       )
       .subscribe({
-        next: (respuesta) => {
-          console.log('Publicación actualizada:', respuesta);
-
+        next: () => {
           this.router.navigate(['/detalle-consulta', this.idConsulta]);
         },
 

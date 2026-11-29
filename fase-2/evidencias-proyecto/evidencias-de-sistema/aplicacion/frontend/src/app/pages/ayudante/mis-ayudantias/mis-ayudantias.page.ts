@@ -117,7 +117,6 @@ export class MisAyudantiasPage implements OnInit {
   }
 
   abrirVentanaSesion(solicitud: SolicitudAyudantia) {
-    console.log('Solicitud al abrir modal:', JSON.stringify(solicitud, null, 2));
     this.solicitudAyudantia = solicitud;
     this.errorCaso = '';
     this.ayudantiaEnSesion = solicitud.ayudantia ?? null;
@@ -134,7 +133,6 @@ export class MisAyudantiasPage implements OnInit {
   @ViewChild('modalAyudantia') modalAyudantia!: IonModal;
 
   async irAGestionActividades(idAyudantia: number | undefined) {
-    console.log('Intentando navegar a gestión con idAyudantia:', idAyudantia);
     if (!idAyudantia) {
       console.warn('No llegó idAyudantia (ayudantiaEnSesion es null o sin id_ayudantia)');
       return;
@@ -151,9 +149,7 @@ export class MisAyudantiasPage implements OnInit {
     this.ayudantiaEnSesion = null;
 
     setTimeout(() => {
-      this.router.navigate(['/gestion-ayudantia', targetId]).then((navigated) => {
-        console.log('Resultado router.navigate:', navigated);
-      });
+      this.router.navigate(['/gestion-ayudantia', targetId]);
     }, 50);
   }
 

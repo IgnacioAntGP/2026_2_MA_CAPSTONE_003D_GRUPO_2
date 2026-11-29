@@ -154,7 +154,6 @@ export class DetalleConsultaPage implements OnInit {
 
     this.ticketService.agregarRespuesta(this.idConsulta, idUsuario, contenido).subscribe({
       next: () => {
-        console.log('Respuesta publicada correctamente');
         this.nuevaRespuesta = '';
         this.cargarRespuestas();
         this.cdr.markForCheck();
@@ -185,8 +184,6 @@ export class DetalleConsultaPage implements OnInit {
           handler: () => {
             this.ticketService.desactivarConsulta(this.idConsulta).subscribe({
               next: (respuesta) => {
-                console.log('Publicación desactivada:', respuesta);
-
                 this.router.navigate(['/mis-publicaciones']);
               },
 

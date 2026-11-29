@@ -83,8 +83,6 @@ export class MisAyudantiasPage {
         this.tutorias = data;
 
         this.cdr.markForCheck();
-
-        console.log('Mis tutorías:', data);
       },
 
       error: (error) => {

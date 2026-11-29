@@ -118,8 +118,6 @@ export class SolicitudesPendientesPage implements OnInit {
   cargarSolicitudes() {
     this.ayudantiaService.obtenerSolicitudesDisponibles().subscribe({
       next: (data) => {
-        console.log('Arreglo que llega de las solicitudes', data);
-
         this.todasLasSolicitudes = Array.isArray(data) ? [...data] : data ? [data] : [];
 
         this.aplicarFiltros();

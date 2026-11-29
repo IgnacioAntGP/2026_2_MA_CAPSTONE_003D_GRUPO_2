@@ -86,7 +86,6 @@ export class ComunidadPage implements OnInit {
         this.cdr.markForCheck();
         this.cdr.detectChanges();
 
-        console.log('Consultas recibidas:', data);
       },
 
       error: (error) => {
@@ -138,7 +137,4 @@ export class ComunidadPage implements OnInit {
     this.soloSinRespuesta = !this.soloSinRespuesta;
   }
 
-  mensaje(mensaje: string, id: any) {
-    console.log(mensaje, id);
-  }
 }

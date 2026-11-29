@@ -141,7 +141,7 @@ export class CategoriaSolicitudesPage implements OnInit, OnDestroy {
   }
 
   editarCategoria(cat: CategoriaSolicitud) {
-    console.log('Editar categoría:', cat);
+    void cat;
   }
 
   alternarEstadoCategoria(id: bigint) {

@@ -83,9 +83,7 @@ export class NuevaPublicacionPage {
     };
 
     this.ticketService.crearConsulta(payload).subscribe({
-      next: (respuesta) => {
-        console.log('Consulta creada correctamente:', respuesta);
-
+      next: () => {
         this.titulo = '';
         this.descripcion = '';
         this.idAsignatura = null;

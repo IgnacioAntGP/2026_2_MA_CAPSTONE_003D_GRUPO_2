@@ -127,8 +127,6 @@ export class PostularAyudantePage {
       )
       .subscribe({
         next: (respuesta: PostulacionAyudante) => {
-          console.log('Solicitud de ayudante enviada:', respuesta);
-
           this.enviandoSolicitud = false;
           this.solicitudEnviada = true;
 

@@ -96,7 +96,6 @@ export class SolicitarAyudantePage implements OnInit {
 
         this.cdr.markForCheck();
 
-        console.log('Consulta para tutoría:', data);
       },
 
       error: (error) => {
@@ -112,14 +111,6 @@ export class SolicitarAyudantePage implements OnInit {
 
     const motivo = this.motivo.trim();
 
-    // 🔍 Agrega este log para inspeccionar el estado local antes de enviar
-    console.log('--- PAYLOAD EN FRONTEND ---', {
-      id_consulta: this.idConsulta,
-      modalidad: this.modalidad,
-      motivo: motivo,
-      id_categoria: this.idCategoriaSeleccionada,
-    });
-
     if (!this.modalidad || !motivo || !this.idCategoriaSeleccionada) {
       console.warn('Faltan campos obligatorios');
 
@@ -134,9 +125,7 @@ export class SolicitarAyudantePage implements OnInit {
         Number(this.idCategoriaSeleccionada)
       )
       .subscribe({
-        next: (respuesta) => {
-          console.log('Solicitud de tutoría creada:', respuesta);
-
+        next: () => {
           this.solicitudEnviada = true;
 
           this.cdr.markForCheck();
