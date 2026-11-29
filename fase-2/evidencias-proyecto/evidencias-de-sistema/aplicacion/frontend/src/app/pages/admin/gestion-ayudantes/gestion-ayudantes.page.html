@@ -1,72 +1,50 @@
 <ion-content [fullscreen]="true">
-
   <div class="page-container">
-
     <main class="page-content page-wide">
-
       <!-- ENCABEZADO -->
       <header class="admin-welcome">
-
         <div>
-
-          <ion-button
-            class="back-button"
-            type="button"
-            fill="clear"
-            routerLink="/panel-admin"
-          >
+          <ion-button class="back-button" type="button" fill="clear" routerLink="/panel-admin">
             ← Volver
           </ion-button>
 
-          <span class="welcome-label">
-            Gestión de ayudantes
-          </span>
+          <span class="welcome-label"> Gestión de ayudantes </span>
 
-          <h1>
-            Ayudantes registrados
-          </h1>
+          <h1>Ayudantes registrados</h1>
 
           <p>
-            Consulta los estudiantes que actualmente cumplen el rol
-            de ayudante, sus especialidades y su participación
-            dentro de EntrePares.
+            Consulta los estudiantes que actualmente cumplen el rol de ayudante, sus especialidades
+            y su participación dentro de EntrePares.
           </p>
 
+          <ion-button
+            class="refresh-button"
+            type="button"
+            fill="outline"
+            [disabled]="cargando"
+            (click)="cargarAyudantes()"
+          >
+            {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+          </ion-button>
         </div>
 
         <app-side-menu></app-side-menu>
-
       </header>
-
 
       <!-- RESUMEN -->
       <ion-card class="admin-summary">
-
         <ion-card-content>
-
           <div class="summary-item">
+            <strong> {{ ayudantes.length }} </strong>
 
-            <strong>
-              {{ ayudantes.length }}
-            </strong>
-
-            <span>
-              Ayudantes registrados
-            </span>
-
+            <span> Ayudantes registrados </span>
           </div>
-
         </ion-card-content>
-
       </ion-card>
 
-
       <!-- BUSCADOR -->
-      <section
-        *ngIf="!cargando && !errorCarga && ayudantes.length > 0"
-        class="search-section"
-      >
-
+      @if (!cargando && !errorCarga && ayudantes.length > 0) {
+      <section class="search-section">
         <ion-searchbar
           [(ngModel)]="busqueda"
           placeholder="Buscar por nombre, carrera o especialidad"
@@ -74,253 +52,137 @@
           class="admin-searchbar"
         >
         </ion-searchbar>
-
       </section>
-
+      }
 
       <!-- CARGANDO -->
-      <ion-card
-        *ngIf="cargando"
-        class="admin-message"
-      >
-
+      @if (cargando) {
+      <ion-card class="admin-message">
         <ion-card-content>
-
           <ion-spinner name="crescent"></ion-spinner>
-
-          <p>
-            Cargando ayudantes...
-          </p>
-
+          <p>Cargando ayudantes...</p>
         </ion-card-content>
-
       </ion-card>
-
+      }
 
       <!-- ERROR -->
-      <ion-card
-        *ngIf="!cargando && errorCarga"
-        class="admin-message"
-      >
-
+      @if (!cargando && errorCarga) {
+      <ion-card class="admin-message">
         <ion-card-content>
-
-          <h2>
-            No fue posible cargar los ayudantes
-          </h2>
-
-          <p>
-            Ocurrió un problema al consultar la información.
-          </p>
-
-          <ion-button
-            type="button"
-            fill="outline"
-            class="retry-button"
-            (click)="cargarAyudantes()"
-          >
+          <h2>No fue posible cargar los ayudantes</h2>
+          <p>Ocurrió un problema al consultar la información.</p>
+          <ion-button type="button" fill="outline" class="retry-button" (click)="cargarAyudantes()">
             Intentar nuevamente
           </ion-button>
-
         </ion-card-content>
-
       </ion-card>
-
+      }
 
       <!-- SIN AYUDANTES -->
-      <ion-card
-        *ngIf="
-          !cargando &&
-          !errorCarga &&
-          ayudantes.length === 0
-        "
-        class="admin-message"
-      >
-
+      @if ( !cargando && !errorCarga && ayudantes.length === 0 ) {
+      <ion-card class="admin-message">
         <ion-card-content>
-
-          <h2>
-            No hay ayudantes registrados
-          </h2>
-
-          <p>
-            Actualmente no existen estudiantes con el rol de ayudante.
-          </p>
-
+          <h2>No hay ayudantes registrados</h2>
+          <p>Actualmente no existen estudiantes con el rol de ayudante.</p>
         </ion-card-content>
-
       </ion-card>
-
+      }
 
       <!-- SIN RESULTADOS -->
-      <ion-card
-        *ngIf="
-          !cargando &&
-          !errorCarga &&
-          ayudantes.length > 0 &&
-          ayudantesFiltrados.length === 0
-        "
-        class="admin-message"
-      >
-
+      @if ( !cargando && !errorCarga && ayudantes.length > 0 && ayudantesFiltrados.length === 0 ) {
+      <ion-card class="admin-message">
         <ion-card-content>
-
-          <h2>
-            No encontramos resultados
-          </h2>
-
-          <p>
-            No existen ayudantes que coincidan con la búsqueda ingresada.
-          </p>
-
+          <h2>No encontramos resultados</h2>
+          <p>No existen ayudantes que coincidan con la búsqueda ingresada.</p>
         </ion-card-content>
-
       </ion-card>
-
+      }
 
       <!-- LISTADO -->
-      <section
-        *ngIf="
-          !cargando &&
-          !errorCarga &&
-          ayudantesFiltrados.length > 0
-        "
-        class="ayudantes-section"
-      >
-
-        <ion-card
-          *ngFor="let ayudante of ayudantesFiltrados"
-          class="ayudante-list-item"
-        >
-
+      @if ( !cargando && !errorCarga && ayudantesFiltrados.length > 0 ) {
+      <section class="ayudantes-section">
+        @for (ayudante of ayudantesFiltrados; track ayudante) {
+        <ion-card class="ayudante-list-item">
           <ion-card-content>
-
             <!-- INFORMACIÓN PRINCIPAL -->
             <div class="ayudante-main">
-
               <div class="ayudante-identidad">
-
-                <div class="ayudante-avatar">
-
-                  {{
-                    (ayudante.nombre || 'A').charAt(0)
-                  }}
-
-                </div>
-
-
+                <div class="ayudante-avatar">{{ (ayudante.nombre || 'A').charAt(0) }}</div>
                 <div class="ayudante-datos">
-
                   <div class="nombre-row">
-
                     <span class="ayudante-nombre">
-
-                      {{ ayudante.nombre }}
-                      {{ ayudante.apellido }}
-
+                      {{ ayudante.nombre }} {{ ayudante.apellido }}
                     </span>
-
-                    <ion-badge class="ayudante-badge">
-                      Activo
-                    </ion-badge>
-
+                    <ion-badge class="ayudante-badge"> Activo </ion-badge>
                   </div>
-
-
                   <span class="ayudante-carrera">
-
-                    {{
-                      ayudante.carrera ||
-                      'Carrera no registrada'
-                    }}
-
-                    <ng-container *ngIf="ayudante.semestre">
-                      · {{ ayudante.semestre }}° semestre
-                    </ng-container>
-
+                    {{ ayudante.carrera || 'Carrera no registrada' }} @if (ayudante.semestre) { · {{
+                    ayudante.semestre }}° semestre }
                   </span>
-
-
                   <span class="ayudante-institucion">
-
-                    {{
-                      ayudante.institucion ||
-                      'Institución no registrada'
-                    }}
-
+                    {{ ayudante.institucion || 'Institución no registrada' }}
                   </span>
-
                 </div>
-
               </div>
-
-
-              <!-- MÉTRICA -->
-              <div class="ayudante-metrica">
-
-                <strong>
-
-                  {{
-                    ayudante.estadisticas
-                      .ayudantias_finalizadas
-                  }}
-
-                </strong>
-
-                <span>
-                  Ayudantías finalizadas
-                </span>
-
+              <!-- MÉTRICAS -->
+              <div class="ayudante-metricas">
+                <div class="ayudante-metrica">
+                  <strong>{{ ayudante.estadisticas.ayudantias_finalizadas }}</strong>
+                  <span>Ayudantías finalizadas</span>
+                </div>
+                <div class="ayudante-metrica">
+                  <strong>{{ ayudante.estadisticas.ayudantias_activas }}</strong>
+                  <span>Ayudantías activas</span>
+                </div>
+                <div class="ayudante-metrica">
+                  <strong>{{ ayudante.estadisticas.puntos_reputacion | number:'1.1-1' }}</strong>
+                  <span>Puntos de reputación</span>
+                </div>
               </div>
-
             </div>
-
-
             <!-- ESPECIALIDADES -->
             <div class="especialidades-row">
-
-              <span class="especialidades-label">
-                Especialidades
-              </span>
-
-
-              <div
-                *ngIf="ayudante.especialidades.length > 0"
-                class="especialidades-tags"
-              >
-
-                <span
-                  *ngFor="
-                    let especialidad
-                    of ayudante.especialidades
-                  "
-                  class="especialidad-tag"
-                >
-
-                  {{ especialidad.asignatura }}
-
-                </span>
-
+              <span class="especialidades-label"> Especialidades </span>
+              @if (ayudante.especialidades.length > 0) {
+              <div class="especialidades-tags">
+                @for ( especialidad of ayudante.especialidades ; track especialidad ) {
+                <span class="especialidad-tag"> {{ especialidad.asignatura }} </span>
+                }
               </div>
-
-
-              <span
-                *ngIf="ayudante.especialidades.length === 0"
-                class="sin-especialidades"
-              >
-                Sin especialidades registradas.
-              </span>
-
+              } @if (ayudante.especialidades.length === 0) {
+              <span class="sin-especialidades"> Sin especialidades registradas. </span>
+              }
             </div>
-
+            <!-- EVALUACIONES -->
+            <details class="evaluaciones-panel">
+              <summary>Evaluaciones ({{ ayudante.estadisticas.total_evaluaciones }})</summary>
+              @if (ayudante.evaluaciones.length > 0) {
+              <div class="evaluaciones-lista">
+                @for (evaluacion of ayudante.evaluaciones; track evaluacion) {
+                <article class="evaluacion-item">
+                  <div class="evaluacion-encabezado">
+                    <strong>{{ evaluacion.valoracion }}/5</strong>
+                    @if (evaluacion.fechaEvaluacion) {
+                    <time> {{ evaluacion.fechaEvaluacion | date:'dd/MM/yyyy' }} </time>
+                    }
+                  </div>
+                  @if (evaluacion.comentario) {
+                  <p>{{ evaluacion.comentario }}</p>
+                  } @else {
+                  <p class="evaluacion-sin-comentario">Sin comentario</p>
+                  }
+                </article>
+                }
+              </div>
+              } @else {
+              <p class="evaluaciones-vacias">Este ayudante aún no tiene evaluaciones.</p>
+              }
+            </details>
           </ion-card-content>
-
         </ion-card>
-
+        }
       </section>
-
+      }
     </main>
-
   </div>
-
 </ion-content>

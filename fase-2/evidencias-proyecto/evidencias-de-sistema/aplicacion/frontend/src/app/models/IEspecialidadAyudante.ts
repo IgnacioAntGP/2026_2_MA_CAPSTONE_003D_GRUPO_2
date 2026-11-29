@@ -21,3 +21,10 @@ export interface IObtenerEspecialidadesResolve {
     codigo: string;
   } | null;
 }
+
+export interface EspecialidadAyudante {
+  id_asignatura: number;
+  asignatura: string | null;
+  codigo: string | null;
+  nivel_competencia: string | null;
+}

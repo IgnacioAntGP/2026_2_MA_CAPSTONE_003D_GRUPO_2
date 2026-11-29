@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import {
   AlertController,
@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
 
 import { PostulacionService } from '../../../core/services/PostulacionService';
 import { AsignaturaService } from '../../../core/services/AsignaturaService';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
 import { IAsignatura } from '../../../models/IAsignatura';
 import { LoginService } from '../../../core/services/LoginService';
@@ -33,13 +33,18 @@ import { LoginService } from '../../../core/services/LoginService';
     IonCardContent,
     IonSelect,
     IonSelectOption,
-    CommonModule,
     FormsModule,
     RouterLink,
-    SideMenuComponent
-  ]
+    SideMenuComponent,
+  ],
 })
 export class PostularAyudantePage {
+  private postulacionService = inject(PostulacionService);
+  private asignaturaService = inject(AsignaturaService);
+  private alertController = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   motivo = '';
   experiencia = '';
 
@@ -55,13 +60,10 @@ export class PostularAyudantePage {
   // DTO de la Postulacion
   miPostulacionReciente: PostulacionAyudante | null = null;
 
-  constructor(
-    private postulacionService: PostulacionService,
-    private asignaturaService: AsignaturaService,
-    private alertController: AlertController,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-  ) { }
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ionViewWillEnter() {
     this.motivo = '';
@@ -75,10 +77,10 @@ export class PostularAyudantePage {
     this.cdr.markForCheck();
   }
 
-  private obtenerIdUsuarioSession(){
+  private obtenerIdUsuarioSession() {
     const idUsuario = this.loginService.obtenerIdUsuario();
 
-    if(!idUsuario){
+    if (!idUsuario) {
       return null;
     }
 
@@ -91,7 +93,7 @@ export class PostularAyudantePage {
         this.asignaturasDisponibles = data;
         this.cdr.markForCheck();
       },
-      error: (err) => console.error('Error al cargar catálogo de asignaturas', err)
+      error: (err) => console.error('Error al cargar catálogo de asignaturas', err),
     });
   }
 
@@ -104,8 +106,8 @@ export class PostularAyudantePage {
     const experiencia = this.experiencia.trim();
     const idUsuario = this.obtenerIdUsuarioSession();
 
-    if(!idUsuario){
-      return console.warn("No se pudo obtener el ID del usuario de la sesión.")
+    if (!idUsuario) {
+      return console.warn('No se pudo obtener el ID del usuario de la sesión.');
     }
 
     // Validamos solo los campos obligatorios principales (motivo y experiencia)
@@ -125,8 +127,6 @@ export class PostularAyudantePage {
       )
       .subscribe({
         next: (respuesta: PostulacionAyudante) => {
-          console.log('Solicitud de ayudante enviada:', respuesta);
-
           this.enviandoSolicitud = false;
           this.solicitudEnviada = true;
 
@@ -153,9 +153,9 @@ export class PostularAyudantePage {
               buttons: [
                 {
                   text: 'Aceptar',
-                  cssClass: 'entrepares-alert-button'
-                }
-              ]
+                  cssClass: 'entrepares-alert-button',
+                },
+              ],
             });
 
             await alert.present();
@@ -169,13 +169,13 @@ export class PostularAyudantePage {
             buttons: [
               {
                 text: 'Aceptar',
-                cssClass: 'entrepares-alert-button'
-              }
-            ]
+                cssClass: 'entrepares-alert-button',
+              },
+            ],
           });
 
           await alert.present();
-        }
+        },
       });
   }
 }

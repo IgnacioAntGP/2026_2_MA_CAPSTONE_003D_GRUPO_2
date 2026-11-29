@@ -1,18 +1,14 @@
-import type {
-  AyudantiaResumen,
-  EstadoAyudantia
-} from './../../../models/IAyudantia';
-import { Component, OnInit, ChangeDetectorRef, ViewChild } from '@angular/core';
+import type { AyudantiaResumen, EstadoAyudantia } from './../../../models/IAyudantia';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, inject } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
 
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
 import type {
   EstadoSolicitudAyudantia,
-  SolicitudAyudantia
+  SolicitudAyudantia,
 } from '../../../models/ISolicitudAyudantia';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import {
   IonContent,
@@ -35,7 +31,6 @@ import { LoginService } from '../../../core/services/LoginService';
   styleUrls: ['./mis-ayudantias.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     IonContent,
     IonModal,
@@ -52,6 +47,11 @@ import { LoginService } from '../../../core/services/LoginService';
   ],
 })
 export class MisAyudantiasPage implements OnInit {
+  private ayudantiaService = inject(AyudantiaService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   idUsuarioAyudante: number | null = null;
 
   misAyudantias: SolicitudAyudantia[] = [];
@@ -62,12 +62,10 @@ export class MisAyudantiasPage implements OnInit {
   ayudantiaEnSesion: AyudantiaResumen | null = null;
   errorCaso = '';
 
-  constructor(
-    private ayudantiaService: AyudantiaService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarMisAyudantias();
@@ -80,7 +78,7 @@ export class MisAyudantiasPage implements OnInit {
   private obtenerIdSession(): number | null {
     const idUsuario = this.loginService.obtenerIdUsuario();
 
-    if(!idUsuario){
+    if (!idUsuario) {
       return null;
     }
 
@@ -90,10 +88,10 @@ export class MisAyudantiasPage implements OnInit {
   cargarMisAyudantias() {
     const idUsuario = this.obtenerIdSession();
 
-    if(!idUsuario){
-      this.misAyudantias =[];
+    if (!idUsuario) {
+      this.misAyudantias = [];
       this.cdr.markForCheck();
-      return console.warn("No se pudo obtener el ID del usuario de la sesion.")
+      return console.warn('No se pudo obtener el ID del usuario de la sesion.');
     }
 
     this.ayudantiaService.obtenerMisAyudantias(idUsuario).subscribe({
@@ -111,10 +109,7 @@ export class MisAyudantiasPage implements OnInit {
       return 'ESCALADA';
     }
 
-    if (
-      solicitud.estado === 'RESUELTA' ||
-      solicitud.ayudantia?.estado === 'FINALIZADA'
-    ) {
+    if (solicitud.estado === 'RESUELTA' || solicitud.ayudantia?.estado === 'FINALIZADA') {
       return 'FINALIZADA';
     }
 
@@ -122,7 +117,6 @@ export class MisAyudantiasPage implements OnInit {
   }
 
   abrirVentanaSesion(solicitud: SolicitudAyudantia) {
-    console.log('Solicitud al abrir modal:', JSON.stringify(solicitud, null, 2));
     this.solicitudAyudantia = solicitud;
     this.errorCaso = '';
     this.ayudantiaEnSesion = solicitud.ayudantia ?? null;
@@ -139,7 +133,6 @@ export class MisAyudantiasPage implements OnInit {
   @ViewChild('modalAyudantia') modalAyudantia!: IonModal;
 
   async irAGestionActividades(idAyudantia: number | undefined) {
-    console.log('Intentando navegar a gestión con idAyudantia:', idAyudantia);
     if (!idAyudantia) {
       console.warn('No llegó idAyudantia (ayudantiaEnSesion es null o sin id_ayudantia)');
       return;
@@ -156,9 +149,7 @@ export class MisAyudantiasPage implements OnInit {
     this.ayudantiaEnSesion = null;
 
     setTimeout(() => {
-      this.router.navigate(['/gestion-ayudantia', targetId]).then((navigated) => {
-        console.log('Resultado router.navigate:', navigated);
-      });
+      this.router.navigate(['/gestion-ayudantia', targetId]);
     }, 50);
   }
 
@@ -168,9 +159,10 @@ export class MisAyudantiasPage implements OnInit {
     }
 
     this.errorCaso = '';
-    const solicitud = estadoFinal === 'finalizada'
-      ? this.ayudantiaService.resolverSolicitud(this.ayudantiaEnSesion.id_solicitud)
-      : this.ayudantiaService.escalarSolicitud(this.ayudantiaEnSesion.id_solicitud);
+    const solicitud =
+      estadoFinal === 'finalizada'
+        ? this.ayudantiaService.resolverSolicitud(this.ayudantiaEnSesion.id_solicitud)
+        : this.ayudantiaService.escalarSolicitud(this.ayudantiaEnSesion.id_solicitud);
 
     solicitud.subscribe({
       next: () => {
@@ -179,11 +171,12 @@ export class MisAyudantiasPage implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Error al actualizar el estado de la ayudantía:', error);
-        this.errorCaso = estadoFinal === 'finalizada'
-          ? 'No fue posible finalizar la ayudantía.'
-          : 'No fue posible escalar la ayudantía a un docente.';
+        this.errorCaso =
+          estadoFinal === 'finalizada'
+            ? 'No fue posible finalizar la ayudantía.'
+            : 'No fue posible escalar la ayudantía a un docente.';
         this.cdr.markForCheck();
-      }
+      },
     });
   }
 }

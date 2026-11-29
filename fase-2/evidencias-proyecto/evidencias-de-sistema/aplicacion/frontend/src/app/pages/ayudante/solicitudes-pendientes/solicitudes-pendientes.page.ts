@@ -1,6 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -17,14 +16,12 @@ import {
 
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
 import { SolicitudAyudantia } from '../../../models/ISolicitudAyudantia';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { LoginService } from '../../../core/services/LoginService';
 import { UsuarioAutenticado } from '../../../models/IAuth';
 import { CategoriaSolicitudService } from '../../../core/services/CategoriaSolicitudService';
-import {
-  AyudanteService,
-  EspecialidadAyudante
-} from '../../../core/services/AyudanteService';
+import { AyudanteService } from '../../../core/services/AyudanteService';
+import { EspecialidadAyudante } from '../../../models/IEspecialidadAyudante';
 
 @Component({
   selector: 'app-solicitudes-pendientes',
@@ -32,7 +29,6 @@ import {
   styleUrls: ['./solicitudes-pendientes.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     IonContent,
     IonCard,
@@ -46,6 +42,12 @@ import {
   ],
 })
 export class SolicitudesPendientesPage implements OnInit {
+  private ayudantiaService = inject(AyudantiaService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+  private ayudanteService = inject(AyudanteService);
+
   private categoriaSolicitudService = inject(CategoriaSolicitudService);
 
   usuarioAyudante: UsuarioAutenticado | null = null;
@@ -63,13 +65,10 @@ export class SolicitudesPendientesPage implements OnInit {
 
   solicitudesDisponibles: SolicitudAyudantia[] = [];
 
-  constructor(
-    private ayudantiaService: AyudantiaService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-    private ayudanteService: AyudanteService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarSolicitudes();
@@ -120,8 +119,6 @@ export class SolicitudesPendientesPage implements OnInit {
   cargarSolicitudes() {
     this.ayudantiaService.obtenerSolicitudesDisponibles().subscribe({
       next: (data) => {
-        console.log('Arreglo que llega de las solicitudes', data);
-
         this.todasLasSolicitudes = Array.isArray(data) ? [...data] : data ? [data] : [];
 
         this.aplicarFiltros();

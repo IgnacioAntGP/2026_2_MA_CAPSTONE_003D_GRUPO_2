@@ -42,32 +42,22 @@
           <div class="publicacion-footer">
             @if((publicacion.total_respuestas ?? 0) === 0){
             <ion-note> Sin respuestas </ion-note>
-            }
-            @else if((publicacion.total_respuestas ?? 0) >= 1){
-            <ion-note>
-              {{ publicacion.total_respuestas }} respuestas
-            </ion-note>
-            }
-            @else {
-            <ion-note>
-              ??
-            </ion-note>
-            }
-
-            @if (publicacion.tutoria_solicitada) {
-              <ion-note color="success"><strong>Tutoría solicitada</strong></ion-note>
+            } @else if((publicacion.total_respuestas ?? 0) >= 1){
+            <ion-note> {{ publicacion.total_respuestas }} respuestas </ion-note>
             } @else {
-              <ion-note color="medium">Tutoría no solicitada</ion-note>
+            <ion-note> ?? </ion-note>
+            } @if (publicacion.tutoria_solicitada) {
+            <ion-note color="success"><strong>Tutoría solicitada</strong></ion-note>
+            } @else {
+            <ion-note color="medium">Tutoría no solicitada</ion-note>
             }
           </div>
         </ion-card-content>
       </ion-card>
-      } 
-      
-      @if(publicaciones.length === 0){
-        <div class="empty-state">
-          <p>Aún no has realizado publicaciones.</p>
-        </div>
+      } @if(publicaciones.length === 0){
+      <div class="empty-state">
+        <p>Aún no has realizado publicaciones.</p>
+      </div>
       }
     </main>
   </div>

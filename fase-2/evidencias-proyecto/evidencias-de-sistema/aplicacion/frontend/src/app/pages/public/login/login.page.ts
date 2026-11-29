@@ -2,18 +2,15 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnInit
+  OnInit,
+  inject
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import {
-  IonContent,
-  IonInput,
-  IonButton
-} from '@ionic/angular';
+import { IonContent, IonInput, IonButton } from '@ionic/angular';
 
 import { LoginService } from '../../../core/services/LoginService';
 
@@ -26,22 +23,21 @@ import {
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-
-    IonContent,
-    IonInput,
-    IonButton
-  ]
+  imports: [FormsModule, IonContent, IonInput, IonButton],
 })
 export class LoginPage implements OnInit {
+
+  private loginService = inject(LoginService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private configuracionConexion = inject(ConfiguracionConexionService);
 
   correo: string = '';
   password: string = '';
 
   cargando: boolean = false;
   errorLogin: string = '';
+
 
   // CONFIGURACIÓN DE CONEXIÓN
 
@@ -59,15 +55,7 @@ export class LoginPage implements OnInit {
   private ipVerificada: string | null = null;
 
 
-  constructor(
-    private loginService: LoginService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private configuracionConexion: ConfiguracionConexionService
-  ) {}
-
-
-  ngOnInit() {
+  ngOnInit(): void {
 
     this.esAndroid =
       this.configuracionConexion.esAndroid();
@@ -84,8 +72,6 @@ export class LoginPage implements OnInit {
 
   }
 
-
-  // CONFIGURACIÓN DE CONEXIÓN
 
   alternarConfiguracion(): void {
 
@@ -213,7 +199,7 @@ export class LoginPage implements OnInit {
 
   // INICIO DE SESIÓN
 
-  ingresar() {
+  ingresar(): void {
 
     if (this.cargando || this.probandoConexion) {
       return;
@@ -258,44 +244,30 @@ export class LoginPage implements OnInit {
 
     this.cargando = true;
 
-    this.loginService
-      .login(
-        this.correo,
-        this.password
-      )
-      .subscribe({
+    this.loginService.login(this.correo, this.password).subscribe({
+      next: () => {
+        this.cargando = false;
 
-        next: () => {
+        this.correo = '';
+        this.password = '';
+        this.errorLogin = '';
 
-          this.cargando = false;
+        this.cdr.detectChanges();
 
-          this.correo = '';
-          this.password = '';
-          this.errorLogin = '';
+        this.router.navigate(['/comunidad']);
+      },
 
-          this.cdr.detectChanges();
+      error: (error: HttpErrorResponse) => {
+        this.cargando = false;
 
-          this.router.navigate([
-            '/comunidad'
-          ]);
-        },
+        this.errorLogin =
+          error.error?.error || 'No fue posible iniciar sesión. Intenta nuevamente.';
 
-        error: (
-          error: HttpErrorResponse
-        ) => {
+        this.password = '';
 
-          this.cargando = false;
-
-          this.errorLogin =
-            error.error?.error ||
-            'No fue posible iniciar sesión. Intenta nuevamente.';
-
-          this.password = '';
-
-          this.cdr.detectChanges();
-        }
-
-      });
+        this.cdr.detectChanges();
+      },
+    });
 
   }
 

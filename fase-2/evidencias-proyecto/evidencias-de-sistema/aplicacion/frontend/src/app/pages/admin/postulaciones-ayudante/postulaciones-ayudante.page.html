@@ -1,263 +1,137 @@
 <ion-content [fullscreen]="true">
-
   <div class="page-container">
-
     <main class="page-content page-wide">
-
       <!-- ENCABEZADO -->
       <header class="admin-welcome">
-
         <div>
-
-          <ion-button
-            class="back-button"
-            type="button"
-            fill="clear"
-            routerLink="/panel-admin"
-          >
+          <ion-button class="back-button" type="button" fill="clear" routerLink="/panel-admin">
             ← Volver
           </ion-button>
 
-          <span class="welcome-label">
-            Gestión de ayudantes
-          </span>
+          <span class="welcome-label"> Gestión de ayudantes </span>
 
-          <h1>
-            Postulaciones pendientes
-          </h1>
+          <h1>Postulaciones pendientes</h1>
 
           <p>
-            Revisa las postulaciones de estudiantes que desean convertirse
-            en ayudantes dentro de EntrePares.
+            Revisa las postulaciones de estudiantes que desean convertirse en ayudantes dentro de
+            EntrePares.
           </p>
 
+          <ion-button
+            class="refresh-button"
+            type="button"
+            fill="outline"
+            [disabled]="cargando"
+            (click)="cargarPostulacionesPendientes()"
+          >
+            {{ cargando ? 'Actualizando...' : 'Actualizar' }}
+          </ion-button>
         </div>
 
         <app-side-menu></app-side-menu>
-
       </header>
-
 
       <!-- RESUMEN -->
       <ion-card class="admin-summary">
-
         <ion-card-content>
-
           <div class="summary-item">
+            <strong> {{ postulacionesPendientes.length }} </strong>
 
-            <strong>
-              {{ postulacionesPendientes.length }}
-            </strong>
-
-            <span>
-              Postulaciones pendientes
-            </span>
-
+            <span> Postulaciones pendientes </span>
           </div>
-
         </ion-card-content>
-
       </ion-card>
-
 
       <!-- CARGANDO -->
-      <ion-card
-        *ngIf="cargando"
-        class="admin-message"
-      >
-
+      @if (cargando) {
+      <ion-card class="admin-message">
         <ion-card-content>
-
           <ion-spinner name="crescent"></ion-spinner>
-
-          <p>
-            Cargando postulaciones...
-          </p>
-
+          <p>Cargando postulaciones...</p>
         </ion-card-content>
-
       </ion-card>
-
+      }
 
       <!-- SIN POSTULACIONES -->
-      <ion-card
-        *ngIf="!cargando && postulacionesPendientes.length === 0"
-        class="admin-message"
-      >
-
+      @if (!cargando && postulacionesPendientes.length === 0) {
+      <ion-card class="admin-message">
         <ion-card-content>
-
-          <h2>
-            No hay postulaciones pendientes
-          </h2>
-
-          <p>
-            Actualmente no existen estudiantes esperando revisión.
-          </p>
-
+          <h2>No hay postulaciones pendientes</h2>
+          <p>Actualmente no existen estudiantes esperando revisión.</p>
         </ion-card-content>
-
       </ion-card>
-
+      }
 
       <!-- LISTADO -->
-      <section
-        *ngIf="!cargando && postulacionesPendientes.length > 0"
-        class="postulaciones-section"
-      >
-
-        <ion-card
-          *ngFor="let postulacion of postulacionesPendientes"
-          class="postulacion-card"
-        >
-
+      @if (!cargando && postulacionesPendientes.length > 0) {
+      <section class="postulaciones-section">
+        @for (postulacion of postulacionesPendientes; track postulacion) {
+        <ion-card class="postulacion-card">
           <ion-card-content>
-
-
             <!-- IDENTIDAD DEL POSTULANTE -->
             <div class="postulacion-header">
-
               <div class="postulante-identidad">
-
                 <div class="postulante-avatar">
-
-                  {{
-                    (postulacion.usuario.nombre || 'E').charAt(0)
-                  }}
-
+                  {{ (postulacion.usuario.nombre || 'E').charAt(0) }}
                 </div>
-
-
                 <div class="postulante-datos">
-
                   <span class="postulacion-nombre">
-
-                    {{ postulacion.usuario.nombre }}
-                    {{ postulacion.usuario.apellido }}
-
+                    {{ postulacion.usuario.nombre }} {{ postulacion.usuario.apellido }}
                   </span>
-
-                  <ion-note class="postulacion-correo">
-
-                    {{ postulacion.usuario.correo }}
-
-                  </ion-note>
-
-                  <span class="postulante-rol">
-                    Postulante a ayudante
-                  </span>
-
+                  <ion-note class="postulacion-correo"> {{ postulacion.usuario.correo }} </ion-note>
+                  <span class="postulante-rol"> Postulante a ayudante </span>
                 </div>
-
               </div>
-
-
-              <ion-badge class="estado-badge">
-
-                {{ postulacion.estado }}
-
-              </ion-badge>
-
+              <ion-badge class="estado-badge"> {{ postulacion.estado }} </ion-badge>
             </div>
-
-
             <!-- INFORMACIÓN GENERAL -->
             <div class="postulacion-info">
-
               <div class="info-item">
-
-                <span class="info-label">
-                  RUT
-                </span>
-
-                <span class="info-value">
-                  {{ postulacion.usuario.rut }}
-                </span>
-
+                <span class="info-label"> RUT </span>
+                <span class="info-value"> {{ postulacion.usuario.rut }} </span>
               </div>
-
-
               <div class="info-item">
-
-                <span class="info-label">
-                  Fecha de solicitud
-                </span>
-
+                <span class="info-label"> Fecha de solicitud </span>
                 <span class="info-value">
-                  {{
-                    postulacion.fecha_solicitud
-                      | date:'dd/MM/yyyy - HH:mm'
-                  }}
+                  {{ postulacion.fecha_solicitud | date:'dd/MM/yyyy - HH:mm' }}
                 </span>
-
               </div>
-
             </div>
-
-
             <!-- MOTIVO -->
             <div class="postulacion-block">
-
-              <span class="block-label">
-                Motivo de la postulación
-              </span>
-
+              <span class="block-label"> Motivo de la postulación </span>
               <div class="block-content">
-
-                <p>
-                  {{ postulacion.motivo }}
-                </p>
-
+                <p>{{ postulacion.motivo }}</p>
               </div>
-
             </div>
-
-
             <!-- EXPERIENCIA -->
             <div class="postulacion-block">
-
-              <span class="block-label">
-                Experiencia
-              </span>
-
+              <span class="block-label"> Experiencia </span>
               <div class="block-content">
-
-                <p>
-                  {{ postulacion.experiencia }}
-                </p>
-
+                <p>{{ postulacion.experiencia }}</p>
               </div>
-
             </div>
-
             <!-- ESPECIALIDAD -->
             <div class="postulacion-block">
-              <span class="block-label">
-                Especialidad / Asignatura
-              </span>
+              <span class="block-label"> Especialidad / Asignatura </span>
               <div class="block-content">
                 @if (postulacion.asignatura) {
-                  <div class="especialidades-list">
-                    <div class="especialidad-item">
-                      <span class="asignatura-nombre">
-                        <strong>{{ postulacion.asignatura.nombre }}</strong> 
-                        <small>({{ postulacion.asignatura.codigo }})</small>
-                      </span>
-                      <ion-badge color="primary" class="nivel-badge">
-                        POSTULACIÓN
-                      </ion-badge>
-                    </div>
+                <div class="especialidades-list">
+                  <div class="especialidad-item">
+                    <span class="asignatura-nombre">
+                      <strong>{{ postulacion.asignatura.nombre }}</strong>
+                      <small>({{ postulacion.asignatura.codigo }})</small>
+                    </span>
+                    <ion-badge color="primary" class="nivel-badge"> POSTULACIÓN </ion-badge>
                   </div>
+                </div>
                 } @else {
-                  <p class="text-muted">Sin asignatura seleccionada (Postulación general).</p>
+                <p class="text-muted">Sin asignatura seleccionada (Postulación general).</p>
                 }
               </div>
             </div>
-
-
             <!-- ACCIONES -->
             <div class="postulacion-actions">
-
               <ion-button
                 class="reject-button"
                 type="button"
@@ -266,8 +140,6 @@
               >
                 Rechazar
               </ion-button>
-
-
               <ion-button
                 class="approve-button"
                 type="button"
@@ -275,17 +147,12 @@
               >
                 Aprobar
               </ion-button>
-
             </div>
-
           </ion-card-content>
-
         </ion-card>
-
+        }
       </section>
-
+      }
     </main>
-
   </div>
-
 </ion-content>

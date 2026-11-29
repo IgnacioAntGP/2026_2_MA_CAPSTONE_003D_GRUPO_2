@@ -1,5 +1,5 @@
 import { LoginService } from './../../../core/services/LoginService';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
 
 import { TicketService } from '../../../core/services/ConsultaService';
 import { Consulta } from '../../../models/IConsulta';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 @Component({
   selector: 'app-mis-publicaciones',
@@ -37,15 +37,18 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   ],
 })
 export class MisPublicacionesPage implements OnInit {
+  private ticketService = inject(TicketService);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   publicaciones: Consulta[] = [];
 
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private ticketService: TicketService,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarMisPublicaciones();
@@ -77,8 +80,6 @@ export class MisPublicacionesPage implements OnInit {
         this.publicaciones = data;
 
         this.cdr.markForCheck();
-
-        console.log('Mis publicaciones:', data);
       },
       error: (error) => {
         console.error('Error al cargar mis publicaciones:', error);

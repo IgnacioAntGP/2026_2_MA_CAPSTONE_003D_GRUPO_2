@@ -201,6 +201,13 @@ ion-content {
   }
 }
 
+.refresh-button {
+  margin-top: 14px;
+  --border-color: #{$primary};
+  --color: #{$primary};
+  text-transform: none;
+}
+
 
 /* =========================
    MENSAJES

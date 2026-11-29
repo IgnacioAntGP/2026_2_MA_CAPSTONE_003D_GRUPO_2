@@ -1,313 +1,191 @@
 <ion-content [fullscreen]="true">
-
   <div class="page-container">
-
     <header class="page-header">
-
       <div>
-
-        <ion-button
-          class="back-button"
-          type="button"
-          fill="clear"
-          routerLink="/evaluaciones"
-        >
+        <ion-button class="back-button" type="button" fill="clear" routerLink="/evaluaciones">
           ← Volver a Evaluaciones
         </ion-button>
 
-        <h1>
-          Evaluar ayudantía
-        </h1>
+        <h1>Evaluar ayudantía</h1>
 
-        <p>
-          Comparte tu experiencia con la ayudantía realizada.
-        </p>
-
+        <p>Comparte tu experiencia con la ayudantía realizada.</p>
       </div>
 
       <app-side-menu></app-side-menu>
-
     </header>
 
-
     <main class="page-content">
-
       <!-- CARGANDO -->
-      <section
-        class="page-card"
-        *ngIf="cargando"
-      >
-        <p>
-          Cargando información de la ayudantía...
-        </p>
+      @if (cargando) {
+      <section class="page-card">
+        <p>Cargando información de la ayudantía...</p>
       </section>
-
+      }
 
       <!-- ERROR DE CARGA -->
-      <section
-        class="page-card"
-        *ngIf="!cargando && errorCarga"
-      >
-        <p>
-          {{ errorCarga }}
-        </p>
+      @if (!cargando && errorCarga) {
+      <section class="page-card">
+        <p>{{ errorCarga }}</p>
       </section>
-
-
-      <ng-container
-        *ngIf="!cargando && !errorCarga && contexto"
-      >
-
-        <!-- RESUMEN -->
-        <ion-card class="tutoria-resumen">
-
-          <ion-card-header>
-
-            <ion-chip class="asignatura-chip">
-              {{ contexto.consulta.asignatura || 'Sin asignatura' }}
-            </ion-chip>
-
-            <ion-card-title>
-              {{ contexto.consulta.titulo }}
-            </ion-card-title>
-
-          </ion-card-header>
-
-          <ion-card-content>
-
-            <p *ngIf="contexto.consulta.descripcion">
-              {{ contexto.consulta.descripcion }}
-            </p>
-
-            <p>
-              Ayudante:
-              <strong>
-                {{ contexto.ayudante.nombre || 'No disponible' }}
-              </strong>
-            </p>
-
-            <p>
-              Estado:
-              <strong>
-                {{ contexto.ayudantia.estado }}
-              </strong>
-            </p>
-
-          </ion-card-content>
-
-        </ion-card>
-
-
-        <!-- ACTIVIDADES -->
-        <section
-          class="page-card"
-          *ngIf="contexto.actividades.length > 0"
-        >
-
-          <h2>
-            Actividades realizadas
-          </h2>
-
-          <div
-            class="actividad-item"
-            *ngFor="let actividad of contexto.actividades"
-          >
-
-            <p>
-              <strong>
-                {{ actividad.nombre }}
-              </strong>
-            </p>
-
-            <p *ngIf="actividad.descripcion">
-              {{ actividad.descripcion }}
-            </p>
-
-            <p>
-              {{ actividad.categoria || 'Sin categoría' }}
-              ·
-              {{ actividad.estado }}
-            </p>
-
-          </div>
-
-        </section>
-
-
-        <!-- EVALUACIÓN YA REALIZADA -->
-        <section
-          class="page-card evaluacion-realizada"
-          *ngIf="contexto.evaluacion"
-        >
-
-          <h2>
-            Evaluación realizada
-          </h2>
-
+      } @if (!cargando && !errorCarga && contexto) {
+      <!-- RESUMEN -->
+      <ion-card class="tutoria-resumen">
+        <ion-card-header>
+          <ion-chip class="asignatura-chip">
+            {{ contexto.consulta.asignatura || 'Sin asignatura' }}
+          </ion-chip>
+          <ion-card-title> {{ contexto.consulta.titulo }} </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          @if (contexto.consulta.descripcion) {
+          <p>{{ contexto.consulta.descripcion }}</p>
+          }
           <p>
-            Esta ayudantía ya fue evaluada.
+            Ayudante:
+            <strong> {{ contexto.ayudante.nombre || 'No disponible' }} </strong>
           </p>
-
-          <p *ngIf="contexto.evaluacion.fechaEvaluacion">
-            Fecha:
-            <strong>
-              {{
-                contexto.evaluacion.fechaEvaluacion
-                  | date:'dd/MM/yyyy HH:mm'
-              }}
-            </strong>
+          <p>
+            Estado:
+            <strong> {{ contexto.ayudantia.estado }} </strong>
           </p>
-
-        </section>
-
-
-        <!-- FORMULARIO -->
-        <section class="page-card evaluacion-form">
-
-          <!-- CALIFICACIÓN -->
-          <div class="form-group">
-
-            <label>
-              ¿Cómo evaluarías la ayudantía?
-            </label>
-
-            <div class="rating">
-
-              <ion-button
-                class="rating-button"
-                [class.selected]="estrellaSeleccionada(1)"
-                type="button"
-                fill="clear"
-                [disabled]="!contexto.puedeEvaluar"
-                (click)="seleccionarValoracion(1)"
-              >
-                ★
-              </ion-button>
-
-              <ion-button
-                class="rating-button"
-                [class.selected]="estrellaSeleccionada(2)"
-                type="button"
-                fill="clear"
-                [disabled]="!contexto.puedeEvaluar"
-                (click)="seleccionarValoracion(2)"
-              >
-                ★
-              </ion-button>
-
-              <ion-button
-                class="rating-button"
-                [class.selected]="estrellaSeleccionada(3)"
-                type="button"
-                fill="clear"
-                [disabled]="!contexto.puedeEvaluar"
-                (click)="seleccionarValoracion(3)"
-              >
-                ★
-              </ion-button>
-
-              <ion-button
-                class="rating-button"
-                [class.selected]="estrellaSeleccionada(4)"
-                type="button"
-                fill="clear"
-                [disabled]="!contexto.puedeEvaluar"
-                (click)="seleccionarValoracion(4)"
-              >
-                ★
-              </ion-button>
-
-              <ion-button
-                class="rating-button"
-                [class.selected]="estrellaSeleccionada(5)"
-                type="button"
-                fill="clear"
-                [disabled]="!contexto.puedeEvaluar"
-                (click)="seleccionarValoracion(5)"
-              >
-                ★
-              </ion-button>
-
-            </div>
-
-            <span
-              class="rating-help"
-              *ngIf="contexto.puedeEvaluar"
-            >
-              Selecciona una calificación de 1 a 5
-            </span>
-
-            <span
-              class="rating-help"
-              *ngIf="!contexto.puedeEvaluar && valoracion > 0"
-            >
-              Calificación registrada: {{ valoracion }} de 5
-            </span>
-
-          </div>
-
-
-          <!-- COMENTARIO -->
-          <div class="form-group">
-
-            <label>
-              Comentario
-            </label>
-
-            <ion-textarea
-              fill="outline"
-              rows="6"
-              [(ngModel)]="comentario"
-              [readonly]="!contexto.puedeEvaluar"
-              placeholder="Cuéntanos cómo fue la ayudantía y si te ayudó a resolver tu duda..."
-            >
-            </ion-textarea>
-
-          </div>
-
-
-          <!-- ERROR -->
-          <p *ngIf="errorEnvio">
-            {{ errorEnvio }}
+        </ion-card-content>
+      </ion-card>
+      <!-- ACTIVIDADES -->
+      @if (contexto.actividades.length > 0) {
+      <section class="page-card">
+        <h2>Actividades realizadas</h2>
+        @for (actividad of contexto.actividades; track actividad) {
+        <div class="actividad-item">
+          <p>
+            <strong> {{ actividad.nombre }} </strong>
           </p>
-
-
-          <!-- ÉXITO -->
-          <p *ngIf="mensajeExito">
-            {{ mensajeExito }}
-          </p>
-
-
-          <!-- ACCIONES -->
-          <div class="form-actions">
-
+          @if (actividad.descripcion) {
+          <p>{{ actividad.descripcion }}</p>
+          }
+          <p>{{ actividad.categoria || 'Sin categoría' }} · {{ actividad.estado }}</p>
+        </div>
+        }
+      </section>
+      }
+      <!-- EVALUACIÓN YA REALIZADA -->
+      @if (contexto.evaluacion) {
+      <section class="page-card evaluacion-realizada">
+        <h2>Evaluación realizada</h2>
+        <p>Esta ayudantía ya fue evaluada.</p>
+        @if (contexto.evaluacion.fechaEvaluacion) {
+        <p>
+          Fecha:
+          <strong> {{ contexto.evaluacion.fechaEvaluacion | date:'dd/MM/yyyy HH:mm' }} </strong>
+        </p>
+        }
+      </section>
+      }
+      <!-- FORMULARIO -->
+      <section class="page-card evaluacion-form">
+        <!-- CALIFICACIÓN -->
+        <div class="form-group">
+          <label> ¿Cómo evaluarías la ayudantía? </label>
+          <div class="rating">
             <ion-button
-              class="secondary-button"
+              class="rating-button"
+              [class.selected]="estrellaSeleccionada(1)"
               type="button"
-              fill="outline"
-              routerLink="/evaluaciones"
+              fill="clear"
+              [disabled]="!contexto.puedeEvaluar"
+              (click)="seleccionarValoracion(1)"
             >
-              {{ contexto.puedeEvaluar ? 'Cancelar' : 'Volver' }}
+              ★
             </ion-button>
-
             <ion-button
-              *ngIf="contexto.puedeEvaluar"
-              class="primary-button"
+              class="rating-button"
+              [class.selected]="estrellaSeleccionada(2)"
               type="button"
-              [disabled]="enviando"
-              (click)="enviarEvaluacion()"
+              fill="clear"
+              [disabled]="!contexto.puedeEvaluar"
+              (click)="seleccionarValoracion(2)"
             >
-              {{ enviando ? 'Enviando...' : 'Enviar evaluación' }}
+              ★
             </ion-button>
-
+            <ion-button
+              class="rating-button"
+              [class.selected]="estrellaSeleccionada(3)"
+              type="button"
+              fill="clear"
+              [disabled]="!contexto.puedeEvaluar"
+              (click)="seleccionarValoracion(3)"
+            >
+              ★
+            </ion-button>
+            <ion-button
+              class="rating-button"
+              [class.selected]="estrellaSeleccionada(4)"
+              type="button"
+              fill="clear"
+              [disabled]="!contexto.puedeEvaluar"
+              (click)="seleccionarValoracion(4)"
+            >
+              ★
+            </ion-button>
+            <ion-button
+              class="rating-button"
+              [class.selected]="estrellaSeleccionada(5)"
+              type="button"
+              fill="clear"
+              [disabled]="!contexto.puedeEvaluar"
+              (click)="seleccionarValoracion(5)"
+            >
+              ★
+            </ion-button>
           </div>
-
-        </section>
-
-      </ng-container>
-
+          @if (contexto.puedeEvaluar) {
+          <span class="rating-help"> Selecciona una calificación de 1 a 5 </span>
+          } @if (!contexto.puedeEvaluar && valoracion > 0) {
+          <span class="rating-help"> Calificación registrada: {{ valoracion }} de 5 </span>
+          }
+        </div>
+        <!-- COMENTARIO -->
+        <div class="form-group">
+          <label> Comentario </label>
+          <ion-textarea
+            fill="outline"
+            rows="6"
+            [(ngModel)]="comentario"
+            [readonly]="!contexto.puedeEvaluar"
+            placeholder="Cuéntanos cómo fue la ayudantía y si te ayudó a resolver tu duda..."
+          >
+          </ion-textarea>
+        </div>
+        <!-- ERROR -->
+        @if (errorEnvio) {
+        <p>{{ errorEnvio }}</p>
+        }
+        <!-- ÉXITO -->
+        @if (mensajeExito) {
+        <p>{{ mensajeExito }}</p>
+        }
+        <!-- ACCIONES -->
+        <div class="form-actions">
+          <ion-button
+            class="secondary-button"
+            type="button"
+            fill="outline"
+            routerLink="/evaluaciones"
+          >
+            {{ contexto.puedeEvaluar ? 'Cancelar' : 'Volver' }}
+          </ion-button>
+          @if (contexto.puedeEvaluar) {
+          <ion-button
+            class="primary-button"
+            type="button"
+            [disabled]="enviando"
+            (click)="enviarEvaluacion()"
+          >
+            {{ enviando ? 'Enviando...' : 'Enviar evaluación' }}
+          </ion-button>
+          }
+        </div>
+      </section>
+      }
     </main>
-
   </div>
-
 </ion-content>

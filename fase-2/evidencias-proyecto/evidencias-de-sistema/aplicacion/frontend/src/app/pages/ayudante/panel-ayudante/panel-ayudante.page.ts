@@ -1,6 +1,5 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import {
@@ -19,14 +18,12 @@ import { AyudantiaService } from '../../../core/services/AyudantiaService';
 
 import { PublicacionComunidad } from '../../../models/ISolicitudAyudantia';
 
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { LoginService } from '../../../core/services/LoginService';
 import { UsuarioAutenticado } from '../../../models/IAuth';
-import {
-  AyudanteService,
-  EspecialidadAyudante
-} from '../../../core/services/AyudanteService';
+import { AyudanteService } from '../../../core/services/AyudanteService';
+import { EspecialidadAyudante } from '../../../models/IEspecialidadAyudante';
 
 @Component({
   selector: 'app-panel-ayudante',
@@ -34,7 +31,6 @@ import {
   styleUrls: ['./panel-ayudante.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     RouterLink,
     IonContent,
     IonCard,
@@ -49,14 +45,27 @@ import {
   ],
 })
 export class PanelAyudantePage implements OnInit {
+  private ayudantiaService = inject(AyudantiaService);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+  private ayudanteService = inject(AyudanteService);
+
   usuarioAyudante: UsuarioAutenticado | null = null;
 
   metricas = {
     pendientes: 0,
     activas: 0,
     finalizadas: 0,
-    evaluacion: '4.9',
+    evaluacion: 'N/A',
   };
+
+  reputacionBaja = false;
+
+  contactosAdministradores: string[] = [];
+
+  cargandoContactosAdministradores = false;
+
+  errorContactosAdministradores = false;
 
   publicacionesComunidad: PublicacionComunidad[] = [];
 
@@ -66,12 +75,10 @@ export class PanelAyudantePage implements OnInit {
 
   errorEspecialidades = false;
 
-  constructor(
-    private ayudantiaService: AyudantiaService,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-    private ayudanteService: AyudanteService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.usuarioAyudante = null;
@@ -85,6 +92,11 @@ export class PanelAyudantePage implements OnInit {
     this.especialidades = [];
     this.cargandoEspecialidades = false;
     this.errorEspecialidades = false;
+    this.metricas.evaluacion = 'N/A';
+    this.reputacionBaja = false;
+    this.contactosAdministradores = [];
+    this.cargandoContactosAdministradores = false;
+    this.errorContactosAdministradores = false;
     this.cargarMetaData();
   }
 
@@ -135,9 +147,7 @@ export class PanelAyudantePage implements OnInit {
     this.ayudantiaService.obtenerMisAyudantias(idUsuario).subscribe({
       next: (data) => {
         this.metricas.activas = data.filter(
-          (solicitud) =>
-            solicitud.estado === 'EN PROCESO' ||
-            solicitud.estado === 'ACEPTADA'
+          (solicitud) => solicitud.estado === 'EN PROCESO' || solicitud.estado === 'ACEPTADA'
         ).length;
 
         this.cdr.markForCheck();
@@ -158,10 +168,15 @@ export class PanelAyudantePage implements OnInit {
 
         if (stats) {
           this.metricas.finalizadas = stats.ayudantias_finalizadas ?? 0;
-          this.metricas.evaluacion =
-            stats.promedio_valoracion != null
-              ? Number(stats.promedio_valoracion).toFixed(1)
-              : 'N/A';
+          const puntosReputacion = Number(stats.puntos_reputacion);
+          this.metricas.evaluacion = Number.isFinite(puntosReputacion)
+            ? puntosReputacion.toFixed(1)
+            : 'N/A';
+          this.reputacionBaja = Number.isFinite(puntosReputacion) && puntosReputacion <= 3.1;
+
+          if (this.reputacionBaja) {
+            this.cargarCorreosAdministradores();
+          }
         }
 
         this.cdr.markForCheck();
@@ -172,6 +187,25 @@ export class PanelAyudantePage implements OnInit {
         this.errorEspecialidades = true;
         console.error('Error al cargar estadísticas del perfil:', error);
         this.cdr.markForCheck();
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  private cargarCorreosAdministradores() {
+    this.cargandoContactosAdministradores = true;
+    this.errorContactosAdministradores = false;
+
+    this.ayudanteService.obtenerCorreosAdministradores().subscribe({
+      next: (correos) => {
+        this.contactosAdministradores = correos;
+        this.cargandoContactosAdministradores = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error al cargar correos de administradores:', error);
+        this.errorContactosAdministradores = true;
+        this.cargandoContactosAdministradores = false;
         this.cdr.detectChanges();
       },
     });

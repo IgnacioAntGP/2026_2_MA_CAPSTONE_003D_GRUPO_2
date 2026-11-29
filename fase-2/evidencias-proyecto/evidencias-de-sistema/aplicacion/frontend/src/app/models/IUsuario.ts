@@ -29,3 +29,22 @@ export interface CrearUsuarioRequest extends DatosUsuarioRequest {
 export interface ModificarUsuarioRequest extends DatosUsuarioRequest {
   roles?: RolAsignableUsuario[];
 }
+
+export interface Usuario {
+  id: number;
+  nombre: string;
+  apellido: string;
+  rut: string;
+  correo: string;
+  roles: string[];
+  activo: boolean;
+}
+
+export interface DatosUsuario {
+  nombre: string;
+  apellido: string;
+  rut: string;
+  email: string;
+  password: string;
+  roles: RolAsignableUsuario[];
+}

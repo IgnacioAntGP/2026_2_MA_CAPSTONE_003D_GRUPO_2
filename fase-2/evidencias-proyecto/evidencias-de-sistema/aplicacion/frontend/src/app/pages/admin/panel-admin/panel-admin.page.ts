@@ -1,33 +1,15 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-import {
-  IonContent,
-  IonIcon,
-  IonCard,
-  IonCardContent,
-  IonBadge
-} from '@ionic/angular';
+import { IonContent, IonButton, IonIcon, IonCard, IonCardContent, IonBadge } from '@ionic/angular';
 
-import {
-  interval,
-  Subscription
-} from 'rxjs';
-
-import { PostulacionService  } from '../../../core/services/PostulacionService';
+import { PostulacionService } from '../../../core/services/PostulacionService';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { hammerOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
-
 
 @Component({
   selector: 'app-panel-admin',
@@ -36,98 +18,67 @@ import { addIcons } from 'ionicons';
   standalone: true,
   imports: [
     IonContent,
+    IonButton,
     IonIcon,
     IonCard,
     IonCardContent,
     IonBadge,
-    CommonModule,
     RouterLink,
-    SideMenuComponent
-  ]
+    SideMenuComponent,
+  ],
 })
-export class PanelAdminPage implements OnInit, OnDestroy {
+export class PanelAdminPage implements OnInit {
+  private postulacionService = inject(PostulacionService);
+  private cdr = inject(ChangeDetectorRef);
 
   postulacionesPendientes: PostulacionAyudante[] = [];
 
-  private refrescoSubscription?: Subscription;
+  cargando: boolean = false;
 
   menuAbierto = false;
 
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-  constructor(
-    private postulacionService: PostulacionService,
-    private cdr: ChangeDetectorRef
-  ) {
-
+  constructor() {
     addIcons({
-      hammerOutline
+      hammerOutline,
     });
-
   }
-
 
   ngOnInit() {
-
-    // Primera carga del resumen
     this.cargarPostulacionesPendientes();
-
-    // Mantener actualizado el contador
-    this.refrescoSubscription =
-      interval(5000).subscribe(() => {
-
-        this.cargarPostulacionesPendientes();
-
-      });
-
   }
-
 
   cargarPostulacionesPendientes() {
+    if (this.cargando) {
+      return;
+    }
 
-    this.postulacionService
-      .obtenerPostulacionesPendientes()
-      .subscribe({
+    this.cargando = true;
+    this.cdr.detectChanges();
 
-        next: (data) => {
+    this.postulacionService.obtenerPostulacionesPendientes().subscribe({
+      next: (data) => {
+        this.postulacionesPendientes = [...data];
+        this.cargando = false;
 
-          this.postulacionesPendientes = [...data];
+        this.cdr.detectChanges();
+      },
 
-          this.cdr.detectChanges();
+      error: (error) => {
+        console.error('Error al cargar postulaciones pendientes:', error);
 
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error al cargar postulaciones pendientes:',
-            error
-          );
-
-        }
-
-      });
-
+        this.cargando = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
-
-
-  ngOnDestroy() {
-
-    this.refrescoSubscription?.unsubscribe();
-
-  }
-
-
   toggleMenu() {
-
     this.menuAbierto = !this.menuAbierto;
-
   }
-
 
   cerrarMenu() {
-
     this.menuAbierto = false;
-
   }
-
 }

@@ -1,58 +1,33 @@
+
 <ion-content [fullscreen]="true">
-
   <div class="login-container">
-
     <div class="login-wrapper">
-
       <!-- PRESENTACIÓN -->
       <header class="login-header">
-
         <div class="login-brand">
-
           <img
             class="brand-logo"
             src="assets/icon/entrepares-logo.png"
             alt="EntrePares - Red de Apoyo Estudiantil"
           />
-
         </div>
 
-        <h1>
-          Bienvenido
-        </h1>
+        <h1>Bienvenido</h1>
 
-        <p>
-          Ingresa a tu comunidad de apoyo académico entre estudiantes.
-        </p>
-
+        <p>Ingresa a tu comunidad de apoyo académico entre estudiantes.</p>
       </header>
 
-
       <!-- FORMULARIO -->
-      <form
-        class="login-form"
-        (ngSubmit)="ingresar()"
-      >
-
+      <form class="login-form" (ngSubmit)="ingresar()">
         <div class="login-form-header">
+          <h2>Iniciar sesión</h2>
 
-          <h2>
-            Iniciar sesión
-          </h2>
-
-          <p>
-            Ingresa tus datos para continuar.
-          </p>
-
+          <p>Ingresa tus datos para continuar.</p>
         </div>
-
 
         <!-- CORREO -->
         <div class="form-group">
-
-          <label for="correo">
-            Correo
-          </label>
+          <label for="correo">Correo</label>
 
           <ion-input
             id="correo"
@@ -64,18 +39,12 @@
             autocomplete="email"
             required
           ></ion-input>
-
         </div>
-
 
         <!-- CONTRASEÑA -->
         <div class="form-group password-group">
-
           <div class="password-label">
-
-            <label for="password">
-              Contraseña
-            </label>
+            <label for="password">Contraseña</label>
 
             <ion-button
               class="forgot-password"
@@ -85,9 +54,7 @@
             >
               ¿Olvidaste tu contraseña?
             </ion-button>
-
           </div>
-
 
           <ion-input
             id="password"
@@ -99,20 +66,14 @@
             autocomplete="current-password"
             required
           ></ion-input>
-
         </div>
 
-
         <!-- ERROR LOGIN -->
-        <p
-          *ngIf="errorLogin"
-          class="login-error"
-          role="alert"
-        >
-          {{ errorLogin }}
-        </p>
-
-
+        @if (errorLogin) {
+          <p class="login-error" role="alert">
+            {{ errorLogin }}
+          </p>
+        }
 
         <!-- INGRESAR -->
         <ion-button
@@ -128,14 +89,9 @@
           {{ cargando ? 'Ingresando...' : 'Ingresar' }}
         </ion-button>
 
-
-
         <!-- REGISTRO -->
         <div class="register-section">
-
-          <span>
-            ¿No tienes una cuenta?
-          </span>
+          <span>¿No tienes una cuenta?</span>
 
           <ion-button
             class="register-button"
@@ -145,156 +101,129 @@
           >
             Regístrate
           </ion-button>
-
         </div>
 
-
         <!-- CONFIGURACIÓN DE CONEXIÓN -->
-        <div
-          *ngIf="esAndroid"
-          class="connection-section"
-        >
+        @if (esAndroid) {
+          <div class="connection-section">
 
-          <ion-button
-            class="connection-toggle"
-            type="button"
-            fill="clear"
-            expand="block"
-            [disabled]="cargando || probandoConexion"
-            [attr.aria-expanded]="mostrarConfiguracion"
-            (click)="alternarConfiguracion()"
-          >
-            {{
-              mostrarConfiguracion
-                ? 'Ocultar configuración'
-                : 'Configurar conexión'
-            }}
-          </ion-button>
-
-
-          <div
-            *ngIf="mostrarConfiguracion"
-            class="connection-panel"
-          >
-
-            <div class="connection-header">
-
-              <h3>
-                Configuración del servidor
-              </h3>
-
-              <p>
-                Ingresa la dirección IP del computador
-                donde se ejecuta el servidor de EntrePares.
-              </p>
-
-            </div>
-
-
-            <!-- DIRECCIÓN IP -->
-            <div class="form-group">
-
-              <label for="ipServidor">
-                Dirección IP
-              </label>
-
-              <ion-input
-                id="ipServidor"
-                name="ipServidor"
-                type="text"
-                fill="outline"
-                [(ngModel)]="ipServidor"
-                [ngModelOptions]="{ standalone: true }"
-                (ngModelChange)="limpiarPruebaConexion()"
-                placeholder="Ej. 192.168.1.100"
-                autocomplete="off"
-                inputmode="decimal"
-                maxlength="15"
-                [disabled]="probandoConexion || cargando"
-              ></ion-input>
-
-            </div>
-
-
-            <p class="connection-port">
-              Puerto del servidor: 3000
-            </p>
-
-
-            <!-- PROBAR CONEXIÓN -->
             <ion-button
-              class="connection-test-button"
+              class="connection-toggle"
               type="button"
+              fill="clear"
               expand="block"
-              [disabled]="
-                probandoConexion ||
-                cargando ||
-                !ipServidor.trim()
-              "
-              (click)="probarConexion()"
+              [disabled]="cargando || probandoConexion"
+              [attr.aria-expanded]="mostrarConfiguracion"
+              (click)="alternarConfiguracion()"
             >
               {{
-                probandoConexion
-                  ? 'Probando conexión...'
-                  : 'Probar conexión'
+                mostrarConfiguracion
+                  ? 'Ocultar configuración'
+                  : 'Configurar conexión'
               }}
             </ion-button>
 
+            @if (mostrarConfiguracion) {
+              <div class="connection-panel">
 
-            <!-- CONEXIÓN EXITOSA -->
-            <p
-              *ngIf="mensajeConexion"
-              class="connection-success"
-              role="status"
-            >
-              {{ mensajeConexion }}
-            </p>
+                <div class="connection-header">
+                  <h3>Configuración del servidor</h3>
 
+                  <p>
+                    Ingresa la dirección IP del computador
+                    donde se ejecuta el servidor de EntrePares.
+                  </p>
+                </div>
 
-            <!-- ERROR DE CONEXIÓN -->
-            <p
-              *ngIf="errorConexion"
-              class="connection-error"
-              role="alert"
-            >
-              {{ errorConexion }}
-            </p>
+                <!-- DIRECCIÓN IP -->
+                <div class="form-group">
+                  <label for="ipServidor">
+                    Dirección IP
+                  </label>
 
+                  <ion-input
+                    id="ipServidor"
+                    name="ipServidor"
+                    type="text"
+                    fill="outline"
+                    [(ngModel)]="ipServidor"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="limpiarPruebaConexion()"
+                    placeholder="Ej. 192.168.1.100"
+                    autocomplete="off"
+                    inputmode="decimal"
+                    maxlength="15"
+                    [disabled]="probandoConexion || cargando"
+                  ></ion-input>
+                </div>
 
-            <!-- GUARDAR CONFIGURACIÓN -->
-            <ion-button
-              class="connection-save-button"
-              type="button"
-              fill="outline"
-              expand="block"
-              [disabled]="
-                !conexionVerificada ||
-                probandoConexion ||
-                cargando
-              "
-              (click)="guardarConfiguracion()"
-            >
-              Guardar configuración
-            </ion-button>
+                <p class="connection-port">
+                  Puerto del servidor: 3000
+                </p>
+
+                <!-- PROBAR CONEXIÓN -->
+                <ion-button
+                  class="connection-test-button"
+                  type="button"
+                  expand="block"
+                  [disabled]="
+                    probandoConexion ||
+                    cargando ||
+                    !ipServidor.trim()
+                  "
+                  (click)="probarConexion()"
+                >
+                  {{
+                    probandoConexion
+                      ? 'Probando conexión...'
+                      : 'Probar conexión'
+                  }}
+                </ion-button>
+
+                <!-- CONEXIÓN EXITOSA -->
+                @if (mensajeConexion) {
+                  <p class="connection-success" role="status">
+                    {{ mensajeConexion }}
+                  </p>
+                }
+
+                <!-- ERROR DE CONEXIÓN -->
+                @if (errorConexion) {
+                  <p class="connection-error" role="alert">
+                    {{ errorConexion }}
+                  </p>
+                }
+
+                <!-- GUARDAR CONFIGURACIÓN -->
+                <ion-button
+                  class="connection-save-button"
+                  type="button"
+                  fill="outline"
+                  expand="block"
+                  [disabled]="
+                    !conexionVerificada ||
+                    probandoConexion ||
+                    cargando
+                  "
+                  (click)="guardarConfiguracion()"
+                >
+                  Guardar configuración
+                </ion-button>
+
+              </div>
+            }
+
+            <!-- SERVIDOR CONFIGURADO -->
+            @if (!mostrarConfiguracion && ipServidor) {
+              <p class="connection-current">
+                Servidor configurado: {{ ipServidor }}
+              </p>
+            }
 
           </div>
-
-
-          <!-- SERVIDOR CONFIGURADO -->
-          <p
-            *ngIf="!mostrarConfiguracion && ipServidor"
-            class="connection-current"
-          >
-            Servidor configurado: {{ ipServidor }}
-          </p>
-
-        </div>
-
+        }
 
       </form>
-
     </div>
-
   </div>
-
 </ion-content>

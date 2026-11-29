@@ -74,6 +74,25 @@ class AyudantiaAdapter {
     );
   }
 
+  async obtenerActivasPorSolicitudes(idsSolicitudes = []) {
+    if (!Array.isArray(idsSolicitudes) || idsSolicitudes.length === 0) {
+      return [];
+    }
+
+    const { data, error } = await supabase
+      .from('ayudantia')
+      .select('id_ayudantia, id_solicitud, estado')
+      .in('id_solicitud', idsSolicitudes)
+      .in('estado', [
+        ESTADO_AYUDANTIA.ACEPTADA,
+        ESTADO_AYUDANTIA.EN_CURSO
+      ]);
+
+    if (error) throw error;
+
+    return data || [];
+  }
+
   async obtenerAyudantiaPorId(idAyudantia) {
     const { data: ayudantia, error: errorAyudantia } = await supabase
       .from('ayudantia')

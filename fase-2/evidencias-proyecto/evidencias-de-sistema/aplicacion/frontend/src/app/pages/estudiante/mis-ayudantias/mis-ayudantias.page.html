@@ -1,4 +1,4 @@
-<ion-content [fullscreen]="true">
+<ion-content class="app-page-content" [fullscreen]="true">
   <div class="page-container">
     <header class="page-header page-wide">
       <div>
@@ -16,145 +16,136 @@
 
     <main class="page-content page-wide mis-ayudantias-list">
       @for (tutoria of tutorias; track tutoria.id_solicitud) {
-        <ion-card
-          class="tutoria-card"
-          [class.pendiente]="tutoria.estado_solicitud === 'PENDIENTE'"
-          [class.en-proceso]="tutoria.estado_solicitud === 'EN PROCESO'"
-          [class.aceptada]="tutoria.estado_solicitud === 'ACEPTADA'"
-          [class.resuelta]="tutoria.estado_solicitud === 'RESUELTA'"
-        >
-          <ion-card-header>
-            <div class="tutoria-card-header">
-              <ion-chip class="asignatura-chip"> {{ tutoria.asignatura }} </ion-chip>
+      <ion-card
+        class="tutoria-card"
+        [class.pendiente]="tutoria.estado_solicitud === 'PENDIENTE'"
+        [class.en-proceso]="tutoria.estado_solicitud === 'EN PROCESO'"
+        [class.aceptada]="tutoria.estado_solicitud === 'ACEPTADA'"
+        [class.resuelta]="tutoria.estado_solicitud === 'RESUELTA'"
+      >
+        <ion-card-header>
+          <div class="tutoria-card-header">
+            <ion-chip class="asignatura-chip"> {{ tutoria.asignatura }} </ion-chip>
 
-              <ion-badge
-                class="estado-badge"
-                [class.pendiente]="tutoria.estado_solicitud === 'PENDIENTE'"
-                [class.en-proceso]="tutoria.estado_solicitud === 'EN PROCESO'"
-                [class.aceptada]="tutoria.estado_solicitud === 'ACEPTADA'"
-                [class.resuelta]="tutoria.estado_solicitud === 'RESUELTA'"
-              >
-                {{ tutoria.estado_solicitud }}
-              </ion-badge>
+            <ion-badge
+              class="estado-badge"
+              [class.pendiente]="tutoria.estado_solicitud === 'PENDIENTE'"
+              [class.en-proceso]="tutoria.estado_solicitud === 'EN PROCESO'"
+              [class.aceptada]="tutoria.estado_solicitud === 'ACEPTADA'"
+              [class.resuelta]="tutoria.estado_solicitud === 'RESUELTA'"
+            >
+              {{ tutoria.estado_solicitud }}
+            </ion-badge>
+          </div>
+
+          <ion-card-title> {{ tutoria.titulo }} </ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+          <p class="descripcion">{{ tutoria.motivo }}</p>
+
+          <!-- INFORMACIÓN -->
+          <div class="tutoria-info">
+            <div>
+              <span class="info-label"> Modalidad </span>
+
+              <ion-note class="info-value"> {{ tutoria.modalidad }} </ion-note>
             </div>
 
-            <ion-card-title> {{ tutoria.titulo }} </ion-card-title>
-          </ion-card-header>
+            <div>
+              <span class="info-label"> Solicitud </span>
 
-          <ion-card-content>
-            <p class="descripcion">{{ tutoria.motivo }}</p>
-
-            <!-- INFORMACIÓN -->
-            <div class="tutoria-info">
-              <div>
-                <span class="info-label"> Modalidad </span>
-
-                <ion-note class="info-value"> {{ tutoria.modalidad }} </ion-note>
-              </div>
-
-              <div>
-                <span class="info-label"> Solicitud </span>
-
-                <ion-note class="info-value">
-                  {{ tutoria.fecha_solicitud | date:'dd/MM/yyyy - HH:mm' }}
-                </ion-note>
-              </div>
+              <ion-note class="info-value">
+                {{ tutoria.fecha_solicitud | date:'dd/MM/yyyy - HH:mm' }}
+              </ion-note>
             </div>
+          </div>
 
-            <!-- AYUDANTE -->
-            @if (tutoria.ayudante) {
-              <div class="tutoria-info ayudante-info" *ngIf="tutoria.ayudante">
-                <div>
-                  <span class="info-label"> Ayudante </span>
+          <!-- AYUDANTE -->
+          @if (tutoria.ayudante) { @if (tutoria.ayudante) {
+          <div class="tutoria-info ayudante-info">
+            <div>
+              <span class="info-label"> Ayudante </span>
+              <ion-note class="info-value"> {{ tutoria.ayudante }} </ion-note>
+            </div>
+          </div>
+          } }
 
-                  <ion-note class="info-value"> {{ tutoria.ayudante }} </ion-note>
-                </div>
-              </div>
-            }
+          <!-- AYUDANTE TOMÓ LA SOLICITUD -->
+          @if (tutoria.estado_solicitud === 'EN PROCESO' && tutoria.ayudante) {
+          <div class="tutoria-actions">
+            <ion-button (click)="aceptarAyudante(tutoria.id_solicitud)">
+              Aceptar ayudante
+            </ion-button>
 
-            <!-- AYUDANTE TOMÓ LA SOLICITUD -->
-            @if (tutoria.estado_solicitud === 'EN PROCESO' && tutoria.ayudante) {
-              <div class="tutoria-actions">
-                <ion-button (click)="aceptarAyudante(tutoria.id_solicitud)">
-                  Aceptar ayudante
-                </ion-button>
+            <ion-button
+              type="button"
+              color="danger"
+              fill="outline"
+              (click)="rechazarAyudante(tutoria.id_solicitud)"
+            >
+              Rechazar ayudante
+            </ion-button>
+          </div>
+          }
 
-                <ion-button
-                  type="button"
-                  color="danger"
-                  fill="outline"
-                  (click)="rechazarAyudante(tutoria.id_solicitud)"
-                >
-                  Rechazar ayudante
-                </ion-button>
-              </div>
-            }
+          <!-- AYUDANTÍA ACEPTADA -->
+          @if (tutoria.estado_solicitud === 'ACEPTADA') {
+          <div class="contact-action">
+            <ion-button
+              class="primary-button"
+              type="button"
+              expand="block"
+              (click)="verMiAyudantia(tutoria)"
+            >
+              Contacto directo
+            </ion-button>
+          </div>
+          }
 
-            <!-- AYUDANTÍA ACEPTADA -->
-            @if (tutoria.estado_solicitud === 'ACEPTADA') {
-              <div class="contact-action">
-                <ion-button
-                  class="primary-button"
-                  type="button"
-                  expand="block"
-                  (click)="verMiAyudantia(tutoria)"
-                >
-                  Contacto directo
-                </ion-button>
-              </div>
-            }
-
-
-            <!-- AYUDANTÍA FINALIZADA PENDIENTE DE EVALUACIÓN -->
-            @if (
-              tutoria.estado_solicitud === 'RESUELTA' &&
-              tutoria.ayudantia &&
-              !tutoria.ayudantia.evaluacion
-            ) {
-              <div class="contact-action">
-                <ion-button
-                  class="primary-button"
-                  type="button"
-                  expand="block"
-                  [routerLink]="[
+          <!-- AYUDANTÍA FINALIZADA PENDIENTE DE EVALUACIÓN -->
+          @if ( tutoria.estado_solicitud === 'RESUELTA' && tutoria.ayudantia &&
+          !tutoria.ayudantia.evaluacion ) {
+          <div class="contact-action">
+            <ion-button
+              class="primary-button"
+              type="button"
+              expand="block"
+              [routerLink]="[
                     '/evaluar-tutoria',
                     tutoria.ayudantia.id_ayudantia
                   ]"
-                >
-                  Evaluar ayudantía
-                </ion-button>
-              </div>
-            }
+            >
+              Evaluar ayudantía
+            </ion-button>
+          </div>
+          }
 
-
-            <!-- AYUDANTÍA YA EVALUADA -->
-            @if (
-              tutoria.estado_solicitud === 'RESUELTA' &&
-              tutoria.ayudantia?.evaluacion
-            ) {
-              <div class="contact-action">
-                <ion-button
-                  class="primary-button"
-                  type="button"
-                  expand="block"
-                  [routerLink]="[
+          <!-- AYUDANTÍA YA EVALUADA -->
+          @if ( tutoria.estado_solicitud === 'RESUELTA' && tutoria.ayudantia?.evaluacion ) {
+          <div class="contact-action">
+            <ion-button
+              class="primary-button"
+              type="button"
+              expand="block"
+              [routerLink]="[
                     '/evaluar-tutoria',
                     tutoria.ayudantia.id_ayudantia
                   ]"
-                >
-                  Ver evaluación realizada
-                </ion-button>
-              </div>
-            }
-          </ion-card-content>
-        </ion-card>
+            >
+              Ver evaluación realizada
+            </ion-button>
+          </div>
+          }
+        </ion-card-content>
+      </ion-card>
       }
 
       <!-- SIN SOLICITUDES -->
       @if(tutorias.length === 0){
-        <div class="empty-state">
-          <p>Aún no tienes solicitudes de tutoría.</p>
-        </div>
+      <div class="empty-state">
+        <p>Aún no tienes solicitudes de tutoría.</p>
+      </div>
       }
     </main>
   </div>

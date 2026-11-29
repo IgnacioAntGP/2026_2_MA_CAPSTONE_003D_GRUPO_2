@@ -42,9 +42,9 @@
       >
         <ion-select-option value="TODAS"> Todas las asignaturas </ion-select-option>
 
-        <ion-select-option *ngFor="let asignatura of asignaturas" [value]="asignatura">
-          {{ asignatura }}
-        </ion-select-option>
+        @for (asignatura of asignaturas; track asignatura) {
+        <ion-select-option [value]="asignatura"> {{ asignatura }} </ion-select-option>
+        }
       </ion-select>
 
       <ion-button
@@ -60,51 +60,39 @@
 
     <!-- CONSULTAS -->
     <main class="consultas page-large">
+      @for (consulta of consultasFiltradas; track consulta) {
       <ion-card
         class="consulta-card"
-        *ngFor="let consulta of consultasFiltradas"
         [routerLink]="['/detalle-consulta', consulta.id_consulta]"
-        (click)="mensaje('ID que viaja:', consulta.id_consulta)"
       >
         <ion-card-content>
           <div class="consulta-header">
             <ion-chip class="asignatura-chip"> {{ consulta.asignatura }} </ion-chip>
-
             <ion-note class="fecha">
               {{ consulta.fecha_creacion | date:'dd/MM/yyyy - HH:mm' }}
             </ion-note>
           </div>
-
           <h2>{{ consulta.titulo }}</h2>
-
           <p class="consulta-descripcion">{{ consulta.descripcion }}</p>
-
           <div class="consulta-footer">
             <ion-note>
-              <ng-container *ngIf="(consulta.total_respuestas ?? 0) === 0">
-                Sin respuestas
-              </ng-container>
-
-              <ng-container *ngIf="(consulta.total_respuestas ?? 0) === 1">
-                1 respuesta
-              </ng-container>
-
-              <ng-container *ngIf="(consulta.total_respuestas ?? 0) > 1">
-                {{ consulta.total_respuestas }} respuestas
-              </ng-container>
+              @if ((consulta.total_respuestas ?? 0) === 0) { Sin respuestas } @if
+              ((consulta.total_respuestas ?? 0) === 1) { 1 respuesta } @if
+              ((consulta.total_respuestas ?? 0) > 1) { {{ consulta.total_respuestas }} respuestas }
             </ion-note>
-
             <ion-note> Por: {{ consulta.autor }} </ion-note>
           </div>
         </ion-card-content>
       </ion-card>
+      }
 
       <!-- SIN RESULTADOS -->
-      <div class="empty-state" *ngIf="consultasFiltradas.length === 0">
+      @if (consultasFiltradas.length === 0) {
+      <div class="empty-state">
         <strong>No encontramos consultas</strong>
-
         <span> Prueba cambiando la búsqueda o los filtros seleccionados. </span>
       </div>
+      }
     </main>
   </div>
 </ion-content>

@@ -3,6 +3,20 @@ const ayudanteService = require('../services/ayudante.service');
 const { ObtenerPerfilPublicoAyudanteAskDTO } = require('../dtos/ayudante/ayudante.ask.dto');
 
 class AyudanteController {
+  async obtenerCorreosAdministradores(req, res) {
+    try {
+      const correos = await ayudanteService.obtenerCorreosAdministradores();
+
+      return res.status(200).json({ correos });
+    } catch (err) {
+      console.error('Error al obtener correos de administradores:', err);
+
+      return res.status(500).json({
+        error: err.message
+      });
+    }
+  }
+
   async obtenerTodos(req, res) {
     try {
       const ayudantes = await ayudanteService.obtenerTodos();

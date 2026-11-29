@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -9,11 +9,11 @@ import {
   IonCardContent,
   IonChip,
   IonBadge,
-  IonNote
+  IonNote,
 } from '@ionic/angular';
 import { RouterLink } from '@angular/router';
 
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { TicketService } from '../../../core/services/ConsultaService';
 import { LoginService } from '../../../core/services/LoginService';
@@ -37,10 +37,13 @@ import { MisTutoria } from '../../../models/IMisTutorias';
     IonNote,
     CommonModule,
     RouterLink,
-    SideMenuComponent
-  ]
+    SideMenuComponent,
+  ],
 })
 export class EvaluacionesPage {
+  private ticketService = inject(TicketService);
+  private loginService = inject(LoginService);
+  private cdr = inject(ChangeDetectorRef);
 
   pendientes: MisTutoria[] = [];
   realizadas: MisTutoria[] = [];
@@ -48,23 +51,20 @@ export class EvaluacionesPage {
   cargando = false;
   errorCarga = '';
 
-  constructor(
-    private ticketService: TicketService,
-    private loginService: LoginService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ionViewWillEnter(): void {
     this.cargarEvaluaciones();
   }
 
   private cargarEvaluaciones(): void {
-    const idUsuario =
-      this.loginService.obtenerIdUsuario();
+    const idUsuario = this.loginService.obtenerIdUsuario();
 
     if (!idUsuario) {
-      this.errorCarga =
-        'No fue posible identificar al usuario de la sesión.';
+      this.errorCarga = 'No fue posible identificar al usuario de la sesión.';
 
       return;
     }
@@ -72,43 +72,30 @@ export class EvaluacionesPage {
     this.cargando = true;
     this.errorCarga = '';
 
-    this.ticketService
-      .obtenerMisTutorias(idUsuario)
-      .subscribe({
-        next: (tutorias) => {
-          const finalizadas = tutorias.filter(
-            (tutoria) =>
-              tutoria.ayudantia?.estado === 'FINALIZADA'
-          );
+    this.ticketService.obtenerMisTutorias(idUsuario).subscribe({
+      next: (tutorias) => {
+        const finalizadas = tutorias.filter(
+          (tutoria) => tutoria.ayudantia?.estado === 'FINALIZADA'
+        );
 
-          this.pendientes = finalizadas.filter(
-            (tutoria) =>
-              !tutoria.ayudantia?.evaluacion
-          );
+        this.pendientes = finalizadas.filter((tutoria) => !tutoria.ayudantia?.evaluacion);
 
-          this.realizadas = finalizadas.filter(
-            (tutoria) =>
-              !!tutoria.ayudantia?.evaluacion
-          );
+        this.realizadas = finalizadas.filter((tutoria) => !!tutoria.ayudantia?.evaluacion);
 
-          this.cargando = false;
+        this.cargando = false;
 
-          this.cdr.markForCheck();
-        },
+        this.cdr.markForCheck();
+      },
 
-        error: (error) => {
-          console.error(
-            'Error al cargar evaluaciones:',
-            error
-          );
+      error: (error) => {
+        console.error('Error al cargar evaluaciones:', error);
 
-          this.errorCarga =
-            'No fue posible cargar las evaluaciones.';
+        this.errorCarga = 'No fue posible cargar las evaluaciones.';
 
-          this.cargando = false;
+        this.cargando = false;
 
-          this.cdr.markForCheck();
-        }
-      });
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

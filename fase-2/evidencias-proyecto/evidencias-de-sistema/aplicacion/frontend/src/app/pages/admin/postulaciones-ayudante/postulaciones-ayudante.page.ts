@@ -1,9 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -15,20 +10,14 @@ import {
   IonCardContent,
   IonBadge,
   IonNote,
-  IonSpinner
+  IonSpinner,
 } from '@ionic/angular';
 
-import {
-  interval,
-  Subscription
-} from 'rxjs';
-
-import { PostulacionService  } from '../../../core/services/PostulacionService';
+import { PostulacionService } from '../../../core/services/PostulacionService';
 import { EspecialidadService } from '../../../core/services/EspecialidadService';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
 import { IObtenerEspecialidadesResolve } from '../../../models/IEspecialidadAyudante';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
-
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 @Component({
   selector: 'app-postulaciones-ayudante',
@@ -45,10 +34,13 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     IonSpinner,
     CommonModule,
     RouterLink,
-    SideMenuComponent
-  ]
+    SideMenuComponent,
+  ],
 })
-export class PostulacionesAyudantePage implements OnInit, OnDestroy {
+export class PostulacionesAyudantePage implements OnInit {
+  private postulacionService = inject(PostulacionService);
+  private especialidadService = inject(EspecialidadService);
+  private cdr = inject(ChangeDetectorRef);
 
   postulacionesPendientes: PostulacionAyudante[] = [];
 
@@ -56,36 +48,22 @@ export class PostulacionesAyudantePage implements OnInit, OnDestroy {
 
   cargando: boolean = false;
 
-  private refrescoSubscription?: Subscription;
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-
-  constructor(
-    private postulacionService: PostulacionService,
-    private especialidadService: EspecialidadService,
-    private cdr: ChangeDetectorRef
-  ) {}
-
+  constructor() {}
 
   ngOnInit() {
-
-    // Primera carga
     this.cargarPostulacionesPendientes();
-
-    // Refresco automático cada 5 segundos
-    this.refrescoSubscription =
-      interval(5000).subscribe(() => {
-
-        this.cargarPostulacionesPendientes(false);
-
-      });
-
   }
 
-
-  cargarPostulacionesPendientes(mostrarCarga: boolean = true) {
-    if (mostrarCarga) {
-      this.cargando = true;
+  cargarPostulacionesPendientes() {
+    if (this.cargando) {
+      return;
     }
+
+    this.cargando = true;
+    this.cdr.detectChanges();
 
     this.postulacionService.obtenerPostulacionesPendientes().subscribe({
       next: (data) => {
@@ -98,66 +76,52 @@ export class PostulacionesAyudantePage implements OnInit, OnDestroy {
         console.error('Error al cargar postulaciones pendientes:', error);
         this.cargando = false;
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
   cargarEspecialidadesDeUsuario(idUsuario: number) {
-  this.especialidadService.obtenerEspecialidadesUsuario(idUsuario).subscribe({
-    next: (especialidades) => {
-      this.especialidadesPorUsuario[idUsuario] = especialidades;
-      this.cdr.detectChanges();
-    },
-    error: (error) => {
-      console.error(`Error al cargar especialidades del usuario ${idUsuario}:`, error);
-    }
-  });
-  };
-
+    this.especialidadService.obtenerEspecialidadesUsuario(idUsuario).subscribe({
+      next: (especialidades) => {
+        this.especialidadesPorUsuario[idUsuario] = especialidades;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error(`Error al cargar especialidades del usuario ${idUsuario}:`, error);
+      },
+    });
+  }
 
   aprobarPostulacion(postulacion: PostulacionAyudante) {
     // Enviamos el id_postulacion y el id_asignatura opcional que eligió el alumno
-    this.postulacionService.aprobarPostulacionAyudante(
-      postulacion.id_postulacion,
-      postulacion.id_asignatura
-    ).subscribe({
-      next: () => {
-        this.postulacionesPendientes = this.postulacionesPendientes.filter(
-          p => p.id_postulacion !== postulacion.id_postulacion
-        );
+    this.postulacionService
+      .aprobarPostulacionAyudante(postulacion.id_postulacion, postulacion.id_asignatura)
+      .subscribe({
+        next: () => {
+          this.postulacionesPendientes = this.postulacionesPendientes.filter(
+            (p) => p.id_postulacion !== postulacion.id_postulacion
+          );
 
-        this.cdr.detectChanges();
-        this.cargarPostulacionesPendientes(false);
-      },
-      error: (error) => {
-        console.error('Error al aprobar postulación:', error);
-      }
-    });
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          console.error('Error al aprobar postulación:', error);
+        },
+      });
   }
 
   rechazarPostulacion(postulacion: PostulacionAyudante) {
-    this.postulacionService.rechazarPostulacionAyudante(
-      postulacion.id_postulacion
-    ).subscribe({
+    this.postulacionService.rechazarPostulacionAyudante(postulacion.id_postulacion).subscribe({
       next: () => {
         this.postulacionesPendientes = this.postulacionesPendientes.filter(
-          p => p.id_postulacion !== postulacion.id_postulacion
+          (p) => p.id_postulacion !== postulacion.id_postulacion
         );
 
         this.cdr.detectChanges();
-        this.cargarPostulacionesPendientes(false);
       },
       error: (error) => {
         console.error('Error al rechazar postulación:', error);
-      }
+      },
     });
   }
-
-
-  ngOnDestroy() {
-
-    this.refrescoSubscription?.unsubscribe();
-
-  }
-
 }

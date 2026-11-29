@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -7,7 +7,7 @@ import { IonContent, IonButton, IonCard, IonCardContent, IonBadge } from '@ionic
 
 import { TicketService } from '../../../core/services/ConsultaService';
 import { PerfilUsuario } from '../../../models/IPerfil';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { LoginService } from '../../../core/services/LoginService';
 
@@ -30,15 +30,18 @@ import { LoginService } from '../../../core/services/LoginService';
   ],
 })
 export class MiPerfilPage implements OnInit {
+  private ticketService = inject(TicketService);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   perfil?: PerfilUsuario;
 
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private ticketService: TicketService,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarPerfil();

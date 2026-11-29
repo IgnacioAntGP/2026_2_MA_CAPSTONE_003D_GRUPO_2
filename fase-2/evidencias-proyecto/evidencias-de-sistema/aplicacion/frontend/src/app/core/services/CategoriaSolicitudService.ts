@@ -1,17 +1,22 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class CategoriaSolicitudService {
-    private apiUrl = environment.apiUrl;
+  private http = inject(HttpClient);
 
-    constructor(private http: HttpClient) { }
+  private apiUrl = environment.apiUrl;
 
-    listarCategoriasSolicitud(): Observable<{ id_categoria: number; nombre: string }[]> {
-        return this.http.get<any[]>(`${this.apiUrl}/categorias-solicitud`);
-    }
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
+
+  listarCategoriasSolicitud(): Observable<{ id_categoria: number; nombre: string }[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/categorias-solicitud`);
+  }
 }

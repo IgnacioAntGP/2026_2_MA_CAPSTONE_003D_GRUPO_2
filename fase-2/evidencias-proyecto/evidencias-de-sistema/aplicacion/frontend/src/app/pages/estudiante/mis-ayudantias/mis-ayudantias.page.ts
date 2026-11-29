@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -17,7 +17,7 @@ import { RouterLink, Router } from '@angular/router';
 import { TicketService } from '../../../core/services/ConsultaService';
 import { MisTutoria } from '../../../models/IMisTutorias';
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 import { LoginPage } from '../../public/login/login.page';
 import { LoginService } from '../../../core/services/LoginService';
 
@@ -42,26 +42,29 @@ import { LoginService } from '../../../core/services/LoginService';
   ],
 })
 export class MisAyudantiasPage {
+  private ticketService = inject(TicketService);
+  private ayudantiaService = inject(AyudantiaService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   tutorias: MisTutoria[] = [];
 
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private ticketService: TicketService,
-    private ayudantiaService: AyudantiaService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ionViewWillEnter(): void {
     this.cargarMisTutorias();
   }
 
-  private obtenerIdUsuarioSession(){
+  private obtenerIdUsuarioSession() {
     const idUsuario = this.loginService.obtenerIdUsuario();
 
-    if(!idUsuario){
+    if (!idUsuario) {
       return null;
     }
 
@@ -71,8 +74,8 @@ export class MisAyudantiasPage {
   cargarMisTutorias() {
     const idUsuario = this.obtenerIdUsuarioSession();
 
-    if(!idUsuario){
-      return console.warn("No se pudo obtener el ID del usuario en la sesion.")
+    if (!idUsuario) {
+      return console.warn('No se pudo obtener el ID del usuario en la sesion.');
     }
 
     this.ticketService.obtenerMisTutorias(idUsuario).subscribe({
@@ -80,8 +83,6 @@ export class MisAyudantiasPage {
         this.tutorias = data;
 
         this.cdr.markForCheck();
-
-        console.log('Mis tutorías:', data);
       },
 
       error: (error) => {

@@ -307,7 +307,12 @@ class SolicitudAdapter {
         .update({ estado: ESTADO_SOLICITUD_AYUDANTIA.ACEPTADA })
         .eq('id_solicitud', id_solicitud)
         .eq('estado', ESTADO_SOLICITUD_AYUDANTIA.EN_PROCESO)
-        .select()
+        .select(`
+          *,
+          ayudante (
+            id_usuario
+          )
+        `)
         .single();
 
     if (errorActualizar) throw errorActualizar;
@@ -542,6 +547,17 @@ class SolicitudAdapter {
 
     if (error) throw error;
     return data;
+  }
+
+  async obtenerIdEstudiantePorSolicitud(id_solicitud) {
+    const { data, error } = await supabase
+      .from('solicitud_ayudantia')
+      .select('consulta!inner ( id_usuario )')
+      .eq('id_solicitud', id_solicitud)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data?.consulta?.id_usuario ?? null;
   }
 
   // 16. Mis Ayudantías (por ayudante)

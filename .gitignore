@@ -113,3 +113,10 @@ desktop.ini
 # 7. PlantUML
 out
 *.puml
+fase-2/evidencias-proyecto/evidencias-de-sistema/aplicacion/frontend/angular.json
+
+# Archivos de firma de Android
+*.jks
+*.keystore
+keystore.properties
+key.properties

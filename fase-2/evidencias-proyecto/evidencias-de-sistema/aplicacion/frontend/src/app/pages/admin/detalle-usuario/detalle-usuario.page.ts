@@ -11,16 +11,8 @@ import type {
   RolAsignableUsuario,
   UsuarioResponse
 } from '../../../models/IUsuario';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
-
-interface DatosUsuario {
-  nombre: string;
-  apellido: string;
-  rut: string;
-  email: string;
-  password: string;
-  roles: RolAsignableUsuario[];
-}
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
+import { DatosUsuario } from '../../../models/IUsuario';
 
 @Component({
   selector: 'app-detalle-usuario',

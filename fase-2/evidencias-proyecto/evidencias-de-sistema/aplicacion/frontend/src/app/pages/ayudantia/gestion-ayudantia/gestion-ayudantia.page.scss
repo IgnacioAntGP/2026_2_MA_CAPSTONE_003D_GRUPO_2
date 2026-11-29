@@ -188,27 +188,6 @@ ion-button.finish-button {
 
 .activities-table {
   min-width: 920px;
-  border-collapse: collapse;
-
-  th {
-    white-space: nowrap;
-  }
-
-  td {
-    padding: 14px 16px;
-    border-bottom: 1px solid #f1f5f9;
-    color: #374151;
-    text-align: left;
-    vertical-align: middle;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: none;
-  }
-
-  tbody tr:hover {
-    background: #f8fafc;
-  }
 
   th:nth-child(1),
   td:nth-child(1) {
@@ -289,10 +268,6 @@ ion-select.activity-state-select {
 }
 
 .activities-table .tabla-vacia {
-  padding: 42px 20px;
-  color: #6b7280;
-  text-align: center;
-
   strong,
   span {
     display: block;

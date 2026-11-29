@@ -1,16 +1,8 @@
 <ion-content [fullscreen]="true">
-
   <div class="page-container">
-
     <header class="page-header">
-
       <div>
-        <ion-button
-          class="back-button"
-          type="button"
-          fill="clear"
-          routerLink="/comunidad"
-        >
+        <ion-button class="back-button" type="button" fill="clear" routerLink="/comunidad">
           ← Volver
         </ion-button>
 
@@ -21,18 +13,12 @@
       </div>
 
       <app-side-menu></app-side-menu>
-
     </header>
 
-
     <main class="page-card">
-
       <!-- TÍTULO -->
       <div class="form-group">
-
-        <label>
-          Título
-        </label>
+        <label> Título </label>
 
         <ion-input
           type="text"
@@ -41,16 +27,11 @@
           placeholder="Ej: ¿Cómo puedo recorrer una lista en Java?"
         >
         </ion-input>
-
       </div>
-
 
       <!-- ASIGNATURA -->
       <div class="form-group">
-
-        <label>
-          Asignatura
-        </label>
+        <label> Asignatura </label>
 
         <ion-select
           class="asignatura-select"
@@ -62,32 +43,19 @@
           [(ngModel)]="idAsignatura"
           placeholder="Selecciona una asignatura"
         >
-          <ion-select-option [value]="1">
-            Programación
-          </ion-select-option>
+          <ion-select-option [value]="1"> Programación </ion-select-option>
 
-          <ion-select-option [value]="2">
-            Bases de Datos
-          </ion-select-option>
+          <ion-select-option [value]="2"> Bases de Datos </ion-select-option>
 
-          <ion-select-option [value]="3">
-            Matemáticas
-          </ion-select-option>
+          <ion-select-option [value]="3"> Matemáticas </ion-select-option>
 
-          <ion-select-option [value]="4">
-            Ingeniería de Software
-          </ion-select-option>
+          <ion-select-option [value]="4"> Ingeniería de Software </ion-select-option>
         </ion-select>
-
       </div>
-
 
       <!-- DESCRIPCIÓN -->
       <div class="form-group">
-
-        <label>
-          Describe tu duda
-        </label>
+        <label> Describe tu duda </label>
 
         <ion-textarea
           fill="outline"
@@ -96,34 +64,18 @@
           placeholder="Explica tu duda con el mayor detalle posible..."
         >
         </ion-textarea>
-
       </div>
-
 
       <!-- ACCIONES -->
       <div class="form-actions">
-
-        <ion-button
-          class="secondary-button"
-          type="button"
-          fill="outline"
-          routerLink="/comunidad"
-        >
+        <ion-button class="secondary-button" type="button" fill="outline" routerLink="/comunidad">
           Cancelar
         </ion-button>
 
-        <ion-button
-          class="primary-button"
-          type="button"
-          (click)="publicarConsulta()"
-        >
+        <ion-button class="primary-button" type="button" (click)="publicarConsulta()">
           Publicar consulta
         </ion-button>
-
       </div>
-
     </main>
-
   </div>
-
 </ion-content>

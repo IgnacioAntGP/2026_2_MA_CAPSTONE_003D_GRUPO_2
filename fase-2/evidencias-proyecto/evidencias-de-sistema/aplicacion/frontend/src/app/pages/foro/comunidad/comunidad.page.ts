@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -21,7 +21,7 @@ import { addOutline } from 'ionicons/icons';
 
 import { TicketService } from '../../../core/services/ConsultaService';
 import { Consulta } from '../../../models/IConsulta';
-import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 @Component({
   selector: 'app-comunidad',
@@ -47,6 +47,9 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   ],
 })
 export class ComunidadPage implements OnInit {
+  private ticketService = inject(TicketService);
+  private cdr = inject(ChangeDetectorRef);
+
   menuAbierto = false;
 
   consultas: Consulta[] = [];
@@ -57,10 +60,10 @@ export class ComunidadPage implements OnInit {
 
   soloSinRespuesta = false;
 
-  constructor(
-    private ticketService: TicketService,
-    private cdr: ChangeDetectorRef
-  ) {
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {
     addIcons({
       addOutline,
     });
@@ -75,7 +78,7 @@ export class ComunidadPage implements OnInit {
     this.actualizarConsultas();
   }
 
-  actualizarConsultas(){
+  actualizarConsultas() {
     this.ticketService.obtenerConsultasComunidad(true).subscribe({
       next: (data) => {
         this.consultas = data;
@@ -83,7 +86,6 @@ export class ComunidadPage implements OnInit {
         this.cdr.markForCheck();
         this.cdr.detectChanges();
 
-        console.log('Consultas recibidas:', data);
       },
 
       error: (error) => {
@@ -135,7 +137,4 @@ export class ComunidadPage implements OnInit {
     this.soloSinRespuesta = !this.soloSinRespuesta;
   }
 
-  mensaje(mensaje: string, id: any) {
-    console.log(mensaje, id);
-  }
 }

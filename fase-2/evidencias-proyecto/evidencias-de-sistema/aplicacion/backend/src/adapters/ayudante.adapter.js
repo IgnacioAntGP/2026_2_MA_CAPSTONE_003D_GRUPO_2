@@ -15,7 +15,8 @@ class AyudanteAdapter {
         .select(`
           id_ayudante,
           id_usuario,
-          descripcion
+          descripcion,
+          puntos_reputacion
         `)
         .eq(
           'id_usuario',
@@ -45,7 +46,8 @@ class AyudanteAdapter {
         .select(`
           id_ayudante,
           id_usuario,
-          descripcion
+          descripcion,
+          puntos_reputacion
         `)
         .order(
           'id_ayudante',
