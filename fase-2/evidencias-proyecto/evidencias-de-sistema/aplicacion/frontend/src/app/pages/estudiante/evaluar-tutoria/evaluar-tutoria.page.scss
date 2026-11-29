@@ -154,12 +154,16 @@ ion-content {
       0 22px 20px;
 
     p {
-      margin: 0;
+      margin: 0 0 8px;
 
       color: $text-secondary;
 
       font-size: 14px;
       line-height: 1.55;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
 
       strong {
         color: $text-primary;
@@ -185,6 +189,93 @@ ion-content {
 
   font-size: 12px;
   font-weight: 700;
+}
+
+
+/* =========================
+   TARJETAS DE INFORMACIÓN
+   ========================= */
+
+.page-card {
+  width: 100%;
+
+  margin: 0 0 16px;
+  padding: 22px;
+
+  background: $surface;
+
+  border: 1px solid $border;
+  border-radius: 12px;
+
+  box-shadow:
+    0 1px 3px
+    rgba(37, 35, 33, 0.035);
+
+  h2 {
+    margin: 0 0 14px;
+
+    color: $text-primary;
+
+    font-size: 17px;
+    font-weight: 650;
+  }
+
+  p {
+    margin: 0 0 8px;
+
+    color: $text-secondary;
+
+    font-size: 14px;
+    line-height: 1.55;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: $text-primary;
+
+      font-weight: 650;
+    }
+  }
+}
+
+
+/* =========================
+   ACTIVIDADES
+   ========================= */
+
+.actividad-item {
+  padding: 14px 0;
+
+  border-bottom:
+    1px solid rgba($border, 0.8);
+
+  &:first-of-type {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+
+    border-bottom: none;
+  }
+
+  p {
+    margin-bottom: 4px;
+  }
+}
+
+
+/* =========================
+   EVALUACIÓN REALIZADA
+   ========================= */
+
+.evaluacion-realizada {
+  border-left:
+    4px solid $secondary;
+
+  background: $secondary-soft;
 }
 
 
@@ -292,7 +383,7 @@ ion-textarea::part(native) {
   --background-focused: #{$primary-soft};
   --background-activated: #{$primary-soft};
 
-  --color: #{$primary};
+  --color: #{$text-muted};
 
   --border-radius: 8px;
 
@@ -304,6 +395,16 @@ ion-textarea::part(native) {
   font-size: 30px;
 
   text-transform: none;
+}
+
+
+.rating-button.selected {
+  --color: #{$primary};
+}
+
+
+.rating-button[disabled] {
+  opacity: 1;
 }
 
 
@@ -424,6 +525,11 @@ ion-textarea::part(native) {
         0 18px 18px;
     }
 
+  }
+
+
+  .page-card {
+    padding: 20px;
   }
 
 

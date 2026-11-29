@@ -134,7 +134,12 @@ export class PanelAyudantePage implements OnInit {
 
     this.ayudantiaService.obtenerMisAyudantias(idUsuario).subscribe({
       next: (data) => {
-        this.metricas.activas = data.length;
+        this.metricas.activas = data.filter(
+          (solicitud) =>
+            solicitud.estado === 'EN PROCESO' ||
+            solicitud.estado === 'ACEPTADA'
+        ).length;
+
         this.cdr.markForCheck();
         this.cdr.detectChanges();
       },

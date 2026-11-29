@@ -1,5 +1,6 @@
 const solicitudAdapter = require('../adapters/solicitud.adapter');
 const notificacionAdapter = require('../adapters/notificacion.adapter');
+const consultaAdapter = require('../adapters/consulta.adapter');
 const { obtenerCategoriaActivaPorId } = require('../adapters/categoria.adapter');
 const { TIPO_NOTIFICACION } = require('../helpers/enums/tipo-notificacion.enum');
 
@@ -14,6 +15,14 @@ class SolicitudController {
     }
 
     try {
+      const consulta = await consultaAdapter.obtenerPorId(id_consulta);
+
+      if (Number(consulta.id_usuario) !== Number(req.user.id_usuario)) {
+        return res.status(403).json({
+          error: 'Solo quien publicó la consulta puede solicitar una ayudantía.'
+        });
+      }
+
       const categoria = await obtenerCategoriaActivaPorId(id_categoria);
 
       if (!categoria) {
@@ -31,7 +40,13 @@ class SolicitudController {
 
       return res.status(201).json(data);
     } catch (err) {
-      return res.status(500).json({
+      if (err.code === '23505') {
+        return res.status(409).json({
+          error: 'Esta consulta ya tiene una solicitud de ayudantía.'
+        });
+      }
+
+      return res.status(err.statusCode || 500).json({
         error: err.message
       });
     }
@@ -322,6 +337,53 @@ class SolicitudController {
         return res.status(409).json({
           error: 'Todas las actividades deben estar completadas o canceladas antes de finalizar la ayudantía.'
         });
+      }
+      // Generar notificación para que el estudiante pueda evaluar
+      try {
+        const contexto =
+          await solicitudAdapter.obtenerContextoEvaluacion(
+            resultado.solicitud.id_solicitud
+          );
+
+        const idUsuarioDestino =
+          contexto?.consulta?.id_usuario;
+
+        const idUsuarioOrigen =
+          contexto?.ayudante?.id_usuario ??
+          req.user.id_usuario ??
+          null;
+
+        if (!idUsuarioDestino) {
+          throw new Error(
+            'No fue posible identificar al estudiante asociado a la ayudantía.'
+          );
+        }
+
+        await notificacionAdapter.crearNotificacion({
+          id_usuario_destino:
+            idUsuarioDestino,
+
+          id_usuario_origen:
+            idUsuarioOrigen,
+
+          id_solicitud:
+            resultado.solicitud.id_solicitud,
+
+          tipo:
+            'AYUDANTIA_FINALIZADA',
+
+          titulo:
+            'Ayudantía finalizada',
+
+          mensaje:
+            'Tu ayudantía ha finalizado. Cuéntanos cómo fue tu experiencia.'
+        });
+
+      } catch (errorNotificacion) {
+        console.error(
+          'La ayudantía fue finalizada, pero no fue posible generar la notificación de evaluación:',
+          errorNotificacion
+        );
       }
 
       return res.status(200).json({

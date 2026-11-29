@@ -22,11 +22,17 @@ export interface ConsultaNotificacion {
   asignatura: AsignaturaNotificacion | null;
 }
 
+export interface AyudantiaNotificacion {
+  id_ayudantia: number;
+  estado: string;
+}
+
 export interface SolicitudNotificacion {
   id_solicitud: number;
   id_ayudante: number | null;
   modalidad: string;
   estado: string;
+  ayudantia: AyudantiaNotificacion | null;
 
   ayudante: AyudanteActualNotificacion | null;
 

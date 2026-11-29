@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { closeOutline, notificationsOutline } from 'ionicons/icons';
+import { closeOutline, notificationsOutline, starOutline } from 'ionicons/icons';
 import { finalize, take, timeout } from 'rxjs';
 import { AyudanteService, PerfilPublicoAyudante } from '../../../core/services/AyudanteService';
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
@@ -42,7 +42,7 @@ export class NotificacionesComponent implements OnInit {
     private router: Router,
     private cdr: ChangeDetectorRef
   ) {
-    addIcons({ closeOutline, notificationsOutline });
+    addIcons({ closeOutline, notificationsOutline, starOutline });
   }
 
   ngOnInit(): void {
@@ -150,6 +150,21 @@ export class NotificacionesComponent implements OnInit {
   }
 
   private abrirNotificacion(notificacion: Notificacion): void {
+    if (notificacion.tipo === 'AYUDANTIA_FINALIZADA') {
+      const idAyudantia = notificacion.solicitud?.ayudantia?.id_ayudantia;
+
+      if (!idAyudantia) {
+        console.error(
+          'La notificación de ayudantía finalizada no tiene una ayudantía asociada.'
+        );
+        return;
+      }
+
+      this.cerrarNotificaciones();
+      this.router.navigate(['/evaluar-tutoria', idAyudantia]);
+      return;
+    }
+
     if (notificacion.tipo === 'ESTUDIANTE_ACEPTO_AYUDANTE') {
       this.cerrarNotificaciones();
       this.router.navigate(['/ayudante/tabs/mis-ayudantias']);

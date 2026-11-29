@@ -30,10 +30,8 @@
     </header>
 
 
-    <main
-      class="page-card"
-      *ngIf="consulta"
-    >
+    @if (consulta && esPropietario) {
+    <main class="page-card">
 
       <!-- TÍTULO -->
       <div class="form-group">
@@ -128,6 +126,21 @@
       </div>
 
     </main>
+
+    } @else if (consulta) {
+    <main class="page-card">
+      <h2>No puedes editar esta consulta</h2>
+      <p>Solo quien publicó la consulta puede modificarla.</p>
+      <ion-button
+        class="secondary-button"
+        type="button"
+        fill="outline"
+        [routerLink]="['/detalle-consulta', idConsulta]"
+      >
+        Volver a la consulta
+      </ion-button>
+    </main>
+    }
 
   </div>
 

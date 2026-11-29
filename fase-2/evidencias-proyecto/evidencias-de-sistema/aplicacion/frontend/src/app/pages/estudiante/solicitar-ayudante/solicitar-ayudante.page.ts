@@ -16,6 +16,7 @@ import {
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 
 import { TicketService } from '../../../core/services/ConsultaService';
+import { LoginService } from '../../../core/services/LoginService';
 import { Consulta } from '../../../models/IConsulta';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.page';
 import { CategoriaSolicitud } from '../../../models/IFiltros';
@@ -59,8 +60,14 @@ export class SolicitarAyudantePage implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private ticketService: TicketService,
+    private loginService: LoginService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  get esPropietario(): boolean {
+    return !!this.consulta &&
+      Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario();
+  }
 
   ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
@@ -68,7 +75,6 @@ export class SolicitarAyudantePage implements OnInit {
       this.idConsulta = Number(id);
       // Solo cargamos si el ID es válido
       this.cargarConsulta();
-      this.cargarCategorias();
     } else {
       console.error('El ID de la consulta no llegó a la vista');
       // Opcional: Redirigir si el usuario entra sin un ID válido
@@ -80,6 +86,10 @@ export class SolicitarAyudantePage implements OnInit {
     this.ticketService.obtenerConsultaPorId(this.idConsulta).subscribe({
       next: (data) => {
         this.consulta = data;
+
+        if (this.esPropietario) {
+          this.cargarCategorias();
+        }
 
         this.cdr.markForCheck();
 
@@ -93,6 +103,10 @@ export class SolicitarAyudantePage implements OnInit {
   }
 
   solicitarAyudantia() {
+    if (!this.esPropietario) {
+      return;
+    }
+
     const motivo = this.motivo.trim();
 
     // 🔍 Agrega este log para inspeccionar el estado local antes de enviar

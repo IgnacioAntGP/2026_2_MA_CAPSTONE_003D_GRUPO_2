@@ -2,7 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { AsignaturaNotificacion, AyudanteActualNotificacion, ConsultaNotificacion, Notificacion, RespuestaMarcarLeida, RespuestaNoLeidas, SolicitudNotificacion, UsuarioOrigenNotificacion } from '../../models/INotificacion'
+import {
+  Notificacion,
+  RespuestaMarcarLeida,
+  RespuestaNoLeidas
+} from '../../models/INotificacion';
 
 @Injectable({
   providedIn: 'root'
