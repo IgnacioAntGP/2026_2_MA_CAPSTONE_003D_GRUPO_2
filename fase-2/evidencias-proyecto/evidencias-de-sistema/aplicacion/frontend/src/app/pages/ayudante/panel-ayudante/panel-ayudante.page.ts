@@ -1,5 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
 
@@ -23,10 +22,7 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
 
 import { LoginService } from '../../../core/services/LoginService';
 import { UsuarioAutenticado } from '../../../models/IAuth';
-import {
-  AyudanteService,
-  EspecialidadAyudante
-} from '../../../core/services/AyudanteService';
+import { AyudanteService, EspecialidadAyudante } from '../../../core/services/AyudanteService';
 
 @Component({
   selector: 'app-panel-ayudante',
@@ -44,10 +40,15 @@ import {
     IonItem,
     IonLabel,
     IonChip,
-    SideMenuComponent
-],
+    SideMenuComponent,
+  ],
 })
 export class PanelAyudantePage implements OnInit {
+  private ayudantiaService = inject(AyudantiaService);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+  private ayudanteService = inject(AyudanteService);
+
   usuarioAyudante: UsuarioAutenticado | null = null;
 
   metricas = {
@@ -73,12 +74,10 @@ export class PanelAyudantePage implements OnInit {
 
   errorEspecialidades = false;
 
-  constructor(
-    private ayudantiaService: AyudantiaService,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-    private ayudanteService: AyudanteService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.usuarioAyudante = null;
@@ -147,9 +146,7 @@ export class PanelAyudantePage implements OnInit {
     this.ayudantiaService.obtenerMisAyudantias(idUsuario).subscribe({
       next: (data) => {
         this.metricas.activas = data.filter(
-          (solicitud) =>
-            solicitud.estado === 'EN PROCESO' ||
-            solicitud.estado === 'ACEPTADA'
+          (solicitud) => solicitud.estado === 'EN PROCESO' || solicitud.estado === 'ACEPTADA'
         ).length;
 
         this.cdr.markForCheck();
@@ -171,13 +168,10 @@ export class PanelAyudantePage implements OnInit {
         if (stats) {
           this.metricas.finalizadas = stats.ayudantias_finalizadas ?? 0;
           const puntosReputacion = Number(stats.puntos_reputacion);
-          this.metricas.evaluacion =
-            Number.isFinite(puntosReputacion)
-              ? puntosReputacion.toFixed(1)
-              : 'N/A';
-          this.reputacionBaja =
-            Number.isFinite(puntosReputacion) &&
-            puntosReputacion <= 3.1;
+          this.metricas.evaluacion = Number.isFinite(puntosReputacion)
+            ? puntosReputacion.toFixed(1)
+            : 'N/A';
+          this.reputacionBaja = Number.isFinite(puntosReputacion) && puntosReputacion <= 3.1;
 
           if (this.reputacionBaja) {
             this.cargarCorreosAdministradores();

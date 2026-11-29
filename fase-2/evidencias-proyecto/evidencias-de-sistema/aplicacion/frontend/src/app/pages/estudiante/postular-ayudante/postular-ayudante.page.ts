@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import {
@@ -35,10 +35,16 @@ import { LoginService } from '../../../core/services/LoginService';
     IonSelectOption,
     FormsModule,
     RouterLink,
-    SideMenuComponent
-]
+    SideMenuComponent,
+  ],
 })
 export class PostularAyudantePage {
+  private postulacionService = inject(PostulacionService);
+  private asignaturaService = inject(AsignaturaService);
+  private alertController = inject(AlertController);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   motivo = '';
   experiencia = '';
 
@@ -54,13 +60,10 @@ export class PostularAyudantePage {
   // DTO de la Postulacion
   miPostulacionReciente: PostulacionAyudante | null = null;
 
-  constructor(
-    private postulacionService: PostulacionService,
-    private asignaturaService: AsignaturaService,
-    private alertController: AlertController,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-  ) { }
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ionViewWillEnter() {
     this.motivo = '';
@@ -74,10 +77,10 @@ export class PostularAyudantePage {
     this.cdr.markForCheck();
   }
 
-  private obtenerIdUsuarioSession(){
+  private obtenerIdUsuarioSession() {
     const idUsuario = this.loginService.obtenerIdUsuario();
 
-    if(!idUsuario){
+    if (!idUsuario) {
       return null;
     }
 
@@ -90,7 +93,7 @@ export class PostularAyudantePage {
         this.asignaturasDisponibles = data;
         this.cdr.markForCheck();
       },
-      error: (err) => console.error('Error al cargar catálogo de asignaturas', err)
+      error: (err) => console.error('Error al cargar catálogo de asignaturas', err),
     });
   }
 
@@ -103,8 +106,8 @@ export class PostularAyudantePage {
     const experiencia = this.experiencia.trim();
     const idUsuario = this.obtenerIdUsuarioSession();
 
-    if(!idUsuario){
-      return console.warn("No se pudo obtener el ID del usuario de la sesión.")
+    if (!idUsuario) {
+      return console.warn('No se pudo obtener el ID del usuario de la sesión.');
     }
 
     // Validamos solo los campos obligatorios principales (motivo y experiencia)
@@ -152,9 +155,9 @@ export class PostularAyudantePage {
               buttons: [
                 {
                   text: 'Aceptar',
-                  cssClass: 'entrepares-alert-button'
-                }
-              ]
+                  cssClass: 'entrepares-alert-button',
+                },
+              ],
             });
 
             await alert.present();
@@ -168,13 +171,13 @@ export class PostularAyudantePage {
             buttons: [
               {
                 text: 'Aceptar',
-                cssClass: 'entrepares-alert-button'
-              }
-            ]
+                cssClass: 'entrepares-alert-button',
+              },
+            ],
           });
 
           await alert.present();
-        }
+        },
       });
   }
 }

@@ -1,5 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 
@@ -35,10 +34,15 @@ import { LoginService } from '../../../core/services/LoginService';
     IonInput,
     IonSelect,
     IonSelectOption,
-    SideMenuComponent
-],
+    SideMenuComponent,
+  ],
 })
 export class EditarPerfilPage implements OnInit {
+  private ticketService = inject(TicketService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   perfil?: PerfilUsuario;
   idUsuarioActual: number | null = null;
 
@@ -48,12 +52,10 @@ export class EditarPerfilPage implements OnInit {
 
   institucion = '';
 
-  constructor(
-    private ticketService: TicketService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarPerfil();
@@ -73,39 +75,37 @@ export class EditarPerfilPage implements OnInit {
   cargarPerfil() {
     const idUsuario = this.obtenerIdUsuarioSession();
 
-    if(!idUsuario){
+    if (!idUsuario) {
       return;
     }
 
     this.idUsuarioActual = idUsuario;
 
-    this.ticketService
-      .obtenerPerfil()
-      .subscribe({
-        next: (data) => {
-          this.perfil = data;
+    this.ticketService.obtenerPerfil().subscribe({
+      next: (data) => {
+        this.perfil = data;
 
-          this.carrera = data.estudiante?.carrera ?? '';
+        this.carrera = data.estudiante?.carrera ?? '';
 
-          this.semestre = data.estudiante?.semestre ?? null;
+        this.semestre = data.estudiante?.semestre ?? null;
 
-          this.institucion = data.estudiante?.institucion ?? '';
+        this.institucion = data.estudiante?.institucion ?? '';
 
-          this.cdr.markForCheck();
+        this.cdr.markForCheck();
 
-          console.log('Perfil cargado para edición:', data);
-        },
+        console.log('Perfil cargado para edición:', data);
+      },
 
-        error: (error) => {
-          console.error('Error al cargar perfil:', error);
-        },
-      });
+      error: (error) => {
+        console.error('Error al cargar perfil:', error);
+      },
+    });
   }
 
   guardarCambios() {
     const idUsuario = this.obtenerIdUsuarioSession();
 
-    if(!idUsuario){
+    if (!idUsuario) {
       return;
     }
 
@@ -115,11 +115,7 @@ export class EditarPerfilPage implements OnInit {
     }
 
     this.ticketService
-      .actualizarPerfil(
-        this.carrera.trim(),
-        this.semestre,
-        this.institucion.trim()
-      )
+      .actualizarPerfil(this.carrera.trim(), this.semestre, this.institucion.trim())
       .subscribe({
         next: (respuesta) => {
           console.log('Perfil actualizado:', respuesta);

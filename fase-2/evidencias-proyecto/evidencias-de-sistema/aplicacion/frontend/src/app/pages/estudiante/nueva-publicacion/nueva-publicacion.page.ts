@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import {
@@ -30,10 +30,15 @@ import { LoginService } from '../../../core/services/LoginService';
     IonTextarea,
     FormsModule,
     RouterLink,
-    SideMenuComponent
-],
+    SideMenuComponent,
+  ],
 })
 export class NuevaPublicacionPage implements OnInit {
+  private ticketService = inject(TicketService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   titulo = '';
   descripcion = '';
   idAsignatura: number | null = null;
@@ -41,12 +46,10 @@ export class NuevaPublicacionPage implements OnInit {
   // Temporal hasta implementar login real
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private ticketService: TicketService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {}
 

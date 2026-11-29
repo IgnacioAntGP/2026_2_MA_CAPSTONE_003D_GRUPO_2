@@ -1,28 +1,15 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnInit
-} from '@angular/core';
-
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
 
-import {
-  IonContent,
-  IonButton,
-  IonIcon,
-  IonCard,
-  IonCardContent,
-  IonBadge
-} from '@ionic/angular';
+import { IonContent, IonButton, IonIcon, IonCard, IonCardContent, IonBadge } from '@ionic/angular';
 
-import { PostulacionService  } from '../../../core/services/PostulacionService';
+import { PostulacionService } from '../../../core/services/PostulacionService';
 import { PostulacionAyudante } from '../../../models/IPostulacionAyudante';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
 
 import { hammerOutline } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
-
 
 @Component({
   selector: 'app-panel-admin',
@@ -37,10 +24,12 @@ import { addIcons } from 'ionicons';
     IonCardContent,
     IonBadge,
     RouterLink,
-    SideMenuComponent
-]
+    SideMenuComponent,
+  ],
 })
 export class PanelAdminPage implements OnInit {
+  private postulacionService = inject(PostulacionService);
+  private cdr = inject(ChangeDetectorRef);
 
   postulacionesPendientes: PostulacionAyudante[] = [];
 
@@ -48,23 +37,18 @@ export class PanelAdminPage implements OnInit {
 
   menuAbierto = false;
 
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-  constructor(
-    private postulacionService: PostulacionService,
-    private cdr: ChangeDetectorRef
-  ) {
-
+  constructor() {
     addIcons({
-      hammerOutline
+      hammerOutline,
     });
-
   }
-
 
   ngOnInit() {
     this.cargarPostulacionesPendientes();
   }
-
 
   cargarPostulacionesPendientes() {
     if (this.cargando) {
@@ -74,45 +58,27 @@ export class PanelAdminPage implements OnInit {
     this.cargando = true;
     this.cdr.detectChanges();
 
-    this.postulacionService
-      .obtenerPostulacionesPendientes()
-      .subscribe({
+    this.postulacionService.obtenerPostulacionesPendientes().subscribe({
+      next: (data) => {
+        this.postulacionesPendientes = [...data];
+        this.cargando = false;
 
-        next: (data) => {
+        this.cdr.detectChanges();
+      },
 
-          this.postulacionesPendientes = [...data];
-          this.cargando = false;
+      error: (error) => {
+        console.error('Error al cargar postulaciones pendientes:', error);
 
-          this.cdr.detectChanges();
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error al cargar postulaciones pendientes:',
-            error
-          );
-
-          this.cargando = false;
-          this.cdr.detectChanges();
-
-        }
-
-      });
-
+        this.cargando = false;
+        this.cdr.detectChanges();
+      },
+    });
   }
   toggleMenu() {
-
     this.menuAbierto = !this.menuAbierto;
-
   }
-
 
   cerrarMenu() {
-
     this.menuAbierto = false;
-
   }
-
 }

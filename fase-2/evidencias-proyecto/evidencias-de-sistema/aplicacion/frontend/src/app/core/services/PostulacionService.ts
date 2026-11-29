@@ -1,42 +1,50 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { PostulacionAyudante } from '../../models/IPostulacionAyudante';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root',
 })
 export class PostulacionService {
+  private http = inject(HttpClient);
 
-    private apiUrl = environment.apiUrl;
+  private apiUrl = environment.apiUrl;
 
-    constructor(private http: HttpClient) { }
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-    postularComoAyudante(idUsuario: number, idAsignatura: number | null, motivo: string, experiencia: string): Observable<any> {
-        return this.http.post<any>(
-            `${this.apiUrl}/postulaciones-ayudante`,
-            { id_usuario: idUsuario, id_asignatura: idAsignatura, motivo, experiencia }
-        );
-    }
+  constructor() {}
 
-    obtenerPostulacionesPendientes(): Observable<PostulacionAyudante[]> {
-        return this.http.get<PostulacionAyudante[]>(
-            `${this.apiUrl}/postulaciones-ayudante/pendientes`
-        );
-    }
+  postularComoAyudante(
+    idUsuario: number,
+    idAsignatura: number | null,
+    motivo: string,
+    experiencia: string
+  ): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/postulaciones-ayudante`, {
+      id_usuario: idUsuario,
+      id_asignatura: idAsignatura,
+      motivo,
+      experiencia,
+    });
+  }
 
-    aprobarPostulacionAyudante(idSolicitud: number, idAsignatura?: number | null): Observable<any> {
-        return this.http.patch<any>(
-            `${this.apiUrl}/postulaciones-ayudante/${idSolicitud}/aprobar`,
-            {id_asignatura: idAsignatura || null}
-        );
-    }
+  obtenerPostulacionesPendientes(): Observable<PostulacionAyudante[]> {
+    return this.http.get<PostulacionAyudante[]>(`${this.apiUrl}/postulaciones-ayudante/pendientes`);
+  }
 
-    rechazarPostulacionAyudante(idSolicitud: number): Observable<any> {
-        return this.http.patch<any>(
-            `${this.apiUrl}/postulaciones-ayudante/${idSolicitud}/rechazar`,
-            {}
-        );
-    }
+  aprobarPostulacionAyudante(idSolicitud: number, idAsignatura?: number | null): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/postulaciones-ayudante/${idSolicitud}/aprobar`, {
+      id_asignatura: idAsignatura || null,
+    });
+  }
+
+  rechazarPostulacionAyudante(idSolicitud: number): Observable<any> {
+    return this.http.patch<any>(
+      `${this.apiUrl}/postulaciones-ayudante/${idSolicitud}/rechazar`,
+      {}
+    );
+  }
 }

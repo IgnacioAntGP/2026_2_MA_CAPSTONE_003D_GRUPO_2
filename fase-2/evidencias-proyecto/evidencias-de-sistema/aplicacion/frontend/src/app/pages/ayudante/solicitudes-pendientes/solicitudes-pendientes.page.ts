@@ -1,6 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
-
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -21,10 +20,7 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
 import { LoginService } from '../../../core/services/LoginService';
 import { UsuarioAutenticado } from '../../../models/IAuth';
 import { CategoriaSolicitudService } from '../../../core/services/CategoriaSolicitudService';
-import {
-  AyudanteService,
-  EspecialidadAyudante
-} from '../../../core/services/AyudanteService';
+import { AyudanteService, EspecialidadAyudante } from '../../../core/services/AyudanteService';
 
 @Component({
   selector: 'app-solicitudes-pendientes',
@@ -41,10 +37,16 @@ import {
     IonChip,
     IonBadge,
     IonButton,
-    SideMenuComponent
-],
+    SideMenuComponent,
+  ],
 })
 export class SolicitudesPendientesPage implements OnInit {
+  private ayudantiaService = inject(AyudantiaService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+  private ayudanteService = inject(AyudanteService);
+
   private categoriaSolicitudService = inject(CategoriaSolicitudService);
 
   usuarioAyudante: UsuarioAutenticado | null = null;
@@ -62,13 +64,10 @@ export class SolicitudesPendientesPage implements OnInit {
 
   solicitudesDisponibles: SolicitudAyudantia[] = [];
 
-  constructor(
-    private ayudantiaService: AyudantiaService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService,
-    private ayudanteService: AyudanteService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarSolicitudes();

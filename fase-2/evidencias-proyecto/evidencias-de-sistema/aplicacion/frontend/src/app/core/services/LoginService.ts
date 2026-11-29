@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { Observable, tap } from 'rxjs';
@@ -10,79 +10,58 @@ import {
   LoginResponse,
   RolAuth,
   SesionUsuario,
-  UsuarioAutenticado
+  UsuarioAutenticado,
 } from '../../models/IAuth';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LoginService {
+  private http = inject(HttpClient);
+
   private apiUrl = environment.apiUrl;
 
   private readonly SESSION_KEY = 'entrepares_session';
 
-  constructor(
-    private http: HttpClient
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-  login(
-    correo: string,
-    password: string
-  ): Observable<LoginResponse> {
+  constructor() {}
 
+  login(correo: string, password: string): Observable<LoginResponse> {
     const payload: LoginRequest = {
       correo: correo.trim().toLowerCase(),
-      password
+      password,
     };
 
-    return this.http
-      .post<LoginResponse>(
-        `${this.apiUrl}/auth/login`,
-        payload
-      )
-      .pipe(
-        tap((response) => {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, payload).pipe(
+      tap((response) => {
+        const sesion: SesionUsuario = {
+          token: response.token,
+          refreshToken: response.refreshToken,
+          expiresAt: response.expiresAt,
+          usuario: response.usuario,
+        };
 
-          const sesion: SesionUsuario = {
-            token: response.token,
-            refreshToken: response.refreshToken,
-            expiresAt: response.expiresAt,
-            usuario: response.usuario
-          };
-
-          this.guardarSesion(sesion);
-
-        })
-      );
-  }
-
-  private guardarSesion(
-    sesion: SesionUsuario
-  ): void {
-
-    localStorage.setItem(
-      this.SESSION_KEY,
-      JSON.stringify(sesion)
+        this.guardarSesion(sesion);
+      })
     );
   }
 
-  obtenerSesion(): SesionUsuario | null {
+  private guardarSesion(sesion: SesionUsuario): void {
+    localStorage.setItem(this.SESSION_KEY, JSON.stringify(sesion));
+  }
 
-    const sesionGuardada =
-      localStorage.getItem(this.SESSION_KEY);
+  obtenerSesion(): SesionUsuario | null {
+    const sesionGuardada = localStorage.getItem(this.SESSION_KEY);
 
     if (!sesionGuardada) {
       return null;
     }
 
     try {
-
-      return JSON.parse(
-        sesionGuardada
-      ) as SesionUsuario;
-
+      return JSON.parse(sesionGuardada) as SesionUsuario;
     } catch {
-
       this.cerrarSesion();
 
       return null;
@@ -90,43 +69,35 @@ export class LoginService {
   }
 
   obtenerUsuario(): UsuarioAutenticado | null {
-
     return this.obtenerSesion()?.usuario ?? null;
   }
 
   obtenerIdUsuario(): number | null {
-
     return this.obtenerUsuario()?.id_usuario ?? null;
   }
 
   obtenerToken(): string | null {
-
     return this.obtenerSesion()?.token ?? null;
   }
 
   obtenerRefreshToken(): string | null {
-
     return this.obtenerSesion()?.refreshToken ?? null;
   }
 
   obtenerRoles(): RolAuth[] {
-
     return this.obtenerUsuario()?.roles ?? [];
   }
 
   estaAutenticado(): boolean {
-
     const sesion = this.obtenerSesion();
 
     if (!sesion?.token) {
       return false;
     }
 
-    const expiracionMilisegundos =
-      sesion.expiresAt * 1000;
+    const expiracionMilisegundos = sesion.expiresAt * 1000;
 
     if (Date.now() >= expiracionMilisegundos) {
-
       this.cerrarSesion();
 
       return false;
@@ -136,9 +107,6 @@ export class LoginService {
   }
 
   cerrarSesion(): void {
-
-    localStorage.removeItem(
-      this.SESSION_KEY
-    );
+    localStorage.removeItem(this.SESSION_KEY);
   }
 }

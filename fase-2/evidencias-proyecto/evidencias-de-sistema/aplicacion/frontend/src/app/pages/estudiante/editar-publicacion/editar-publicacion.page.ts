@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import {
@@ -7,7 +7,7 @@ import {
   IonInput,
   IonSelect,
   IonSelectOption,
-  IonTextarea
+  IonTextarea,
 } from '@ionic/angular';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -30,10 +30,15 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     IonTextarea,
     FormsModule,
     RouterLink,
-    SideMenuComponent
-]
+    SideMenuComponent,
+  ],
 })
 export class EditarPublicacionPage implements OnInit {
+  private route = inject(ActivatedRoute);
+  private ticketService = inject(TicketService);
+  private loginService = inject(LoginService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   idConsulta!: number;
 
@@ -43,71 +48,47 @@ export class EditarPublicacionPage implements OnInit {
   descripcion = '';
   idAsignatura: number | null = null;
 
-  constructor(
-    private route: ActivatedRoute,
-    private ticketService: TicketService,
-    private loginService: LoginService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) { }
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   get esPropietario(): boolean {
-    return !!this.consulta &&
-      Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario();
+    return (
+      !!this.consulta && Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario()
+    );
   }
 
   ngOnInit() {
-
-    this.idConsulta = Number(
-      this.route.snapshot.paramMap.get('id')
-    );
+    this.idConsulta = Number(this.route.snapshot.paramMap.get('id'));
 
     this.cargarConsulta();
-
   }
 
   cargarConsulta() {
+    this.ticketService.obtenerConsultaPorId(this.idConsulta).subscribe({
+      next: (data) => {
+        this.consulta = data;
 
-    this.ticketService
-      .obtenerConsultaPorId(this.idConsulta)
-      .subscribe({
+        this.titulo = data.titulo;
+        this.descripcion = data.descripcion;
 
-        next: (data) => {
-
-          this.consulta = data;
-
-          this.titulo = data.titulo;
-          this.descripcion = data.descripcion;
-
-          /*
+        /*
             Como el endpoint de detalle actualmente
             entrega el nombre de la asignatura,
             obtenemos temporalmente el ID según su nombre.
           */
-          this.idAsignatura = this.obtenerIdAsignatura(
-            data.asignatura ?? ''
-          );
+        this.idAsignatura = this.obtenerIdAsignatura(data.asignatura ?? '');
 
-          this.cdr.markForCheck();
+        this.cdr.markForCheck();
 
-          console.log(
-            'Consulta cargada para edición:',
-            data
-          );
+        console.log('Consulta cargada para edición:', data);
+      },
 
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error al cargar publicación:',
-            error
-          );
-
-        }
-
-      });
-
+      error: (error) => {
+        console.error('Error al cargar publicación:', error);
+      },
+    });
   }
 
   guardarCambios() {
@@ -115,18 +96,10 @@ export class EditarPublicacionPage implements OnInit {
       return;
     }
 
-    if (
-      !this.titulo.trim() ||
-      !this.descripcion.trim() ||
-      !this.idAsignatura
-    ) {
-
-      console.warn(
-        'Título, asignatura y descripción son obligatorios.'
-      );
+    if (!this.titulo.trim() || !this.descripcion.trim() || !this.idAsignatura) {
+      console.warn('Título, asignatura y descripción son obligatorios.');
 
       return;
-
     }
 
     this.ticketService
@@ -137,38 +110,20 @@ export class EditarPublicacionPage implements OnInit {
         this.descripcion.trim()
       )
       .subscribe({
-
         next: (respuesta) => {
+          console.log('Publicación actualizada:', respuesta);
 
-          console.log(
-            'Publicación actualizada:',
-            respuesta
-          );
-
-          this.router.navigate([
-            '/detalle-consulta',
-            this.idConsulta
-          ]);
-
+          this.router.navigate(['/detalle-consulta', this.idConsulta]);
         },
 
         error: (error) => {
-
-          console.error(
-            'Error al actualizar publicación:',
-            error
-          );
-
-        }
-
+          console.error('Error al actualizar publicación:', error);
+        },
       });
-
   }
 
   obtenerIdAsignatura(nombre: string): number | null {
-
     switch (nombre) {
-
       case 'Programación':
         return 1;
 
@@ -183,9 +138,6 @@ export class EditarPublicacionPage implements OnInit {
 
       default:
         return null;
-
     }
-
   }
-
 }

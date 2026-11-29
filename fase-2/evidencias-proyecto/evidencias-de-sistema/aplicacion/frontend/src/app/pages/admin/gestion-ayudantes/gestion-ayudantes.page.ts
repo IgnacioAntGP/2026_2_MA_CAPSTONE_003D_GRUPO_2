@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +38,9 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   ],
 })
 export class GestionAyudantesPage implements OnInit {
+  private ayudanteService = inject(AyudanteService);
+  private cdr = inject(ChangeDetectorRef);
+
   ayudantes: PerfilPublicoAyudante[] = [];
 
   busqueda: string = '';
@@ -48,10 +51,10 @@ export class GestionAyudantesPage implements OnInit {
 
   private solicitudEnCurso: boolean = false;
 
-  constructor(
-    private ayudanteService: AyudanteService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit(): void {
     this.cargarAyudantes();

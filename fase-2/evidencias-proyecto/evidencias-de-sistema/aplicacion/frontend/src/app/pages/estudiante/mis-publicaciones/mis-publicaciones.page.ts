@@ -1,5 +1,5 @@
 import { LoginService } from './../../../core/services/LoginService';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
   IonContent,
@@ -37,15 +37,18 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   ],
 })
 export class MisPublicacionesPage implements OnInit {
+  private ticketService = inject(TicketService);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   publicaciones: Consulta[] = [];
 
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private ticketService: TicketService,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     this.cargarMisPublicaciones();

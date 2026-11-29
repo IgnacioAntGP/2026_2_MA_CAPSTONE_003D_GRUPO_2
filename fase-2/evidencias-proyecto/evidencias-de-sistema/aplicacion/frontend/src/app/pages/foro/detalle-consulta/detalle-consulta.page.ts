@@ -1,5 +1,5 @@
 import { LoginService } from './../../../core/services/LoginService';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -40,6 +40,13 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   ],
 })
 export class DetalleConsultaPage implements OnInit {
+  private route = inject(ActivatedRoute);
+  private ticketService = inject(TicketService);
+  private cdr = inject(ChangeDetectorRef);
+  private router = inject(Router);
+  private alertController = inject(AlertController);
+  private loginService = inject(LoginService);
+
   menuAbierto = false;
 
   consulta?: Consulta;
@@ -55,14 +62,10 @@ export class DetalleConsultaPage implements OnInit {
 
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private route: ActivatedRoute,
-    private ticketService: TicketService,
-    private cdr: ChangeDetectorRef,
-    private router: Router,
-    private alertController: AlertController,
-    private loginService: LoginService,
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   ngOnInit() {
     const idConsulta = this.route.snapshot.paramMap.get('id');
@@ -86,7 +89,7 @@ export class DetalleConsultaPage implements OnInit {
       return;
     }
 
-    return this.idUsuarioActual = idUsuario;
+    return (this.idUsuarioActual = idUsuario);
   }
 
   cargarConsulta() {
@@ -142,27 +145,25 @@ export class DetalleConsultaPage implements OnInit {
       return;
     }
 
-    if(!idUsuario){
-      console.warn("No se pudo obtener el ID del usuario.")
+    if (!idUsuario) {
+      console.warn('No se pudo obtener el ID del usuario.');
       return;
     }
 
     this.idUsuarioActual = idUsuario;
 
-    this.ticketService
-      .agregarRespuesta(this.idConsulta, idUsuario, contenido)
-      .subscribe({
-        next: () => {
-          console.log('Respuesta publicada correctamente');
-          this.nuevaRespuesta = '';
-          this.cargarRespuestas();
-          this.cdr.markForCheck();
-        },
+    this.ticketService.agregarRespuesta(this.idConsulta, idUsuario, contenido).subscribe({
+      next: () => {
+        console.log('Respuesta publicada correctamente');
+        this.nuevaRespuesta = '';
+        this.cargarRespuestas();
+        this.cdr.markForCheck();
+      },
 
-        error: (error) => {
-          console.error('Error al publicar respuesta:', error);
-        },
-      });
+      error: (error) => {
+        console.error('Error al publicar respuesta:', error);
+      },
+    });
   }
 
   async eliminarPublicacion() {

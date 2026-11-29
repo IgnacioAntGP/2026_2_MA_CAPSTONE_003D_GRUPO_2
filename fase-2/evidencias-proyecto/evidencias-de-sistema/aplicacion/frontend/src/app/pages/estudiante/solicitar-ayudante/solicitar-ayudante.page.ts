@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import {
@@ -39,10 +39,16 @@ import { CategoriaSolicitud } from '../../../models/IFiltros';
     IonChip,
     FormsModule,
     RouterLink,
-    SideMenuComponent
-],
+    SideMenuComponent,
+  ],
 })
 export class SolicitarAyudantePage implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private ticketService = inject(TicketService);
+  private loginService = inject(LoginService);
+  private cdr = inject(ChangeDetectorRef);
+
   categoria: CategoriaSolicitud[] = [];
 
   idCategoriaSeleccionada: string = '';
@@ -55,17 +61,15 @@ export class SolicitarAyudantePage implements OnInit {
 
   solicitudEnviada = false;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private ticketService: TicketService,
-    private loginService: LoginService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   get esPropietario(): boolean {
-    return !!this.consulta &&
-      Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario();
+    return (
+      !!this.consulta && Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario()
+    );
   }
 
   ngOnInit() {
@@ -109,12 +113,12 @@ export class SolicitarAyudantePage implements OnInit {
     const motivo = this.motivo.trim();
 
     // 🔍 Agrega este log para inspeccionar el estado local antes de enviar
-      console.log('--- PAYLOAD EN FRONTEND ---', {
-        id_consulta: this.idConsulta,
-        modalidad: this.modalidad,
-        motivo: motivo,
-        id_categoria: this.idCategoriaSeleccionada
-      });
+    console.log('--- PAYLOAD EN FRONTEND ---', {
+      id_consulta: this.idConsulta,
+      modalidad: this.modalidad,
+      motivo: motivo,
+      id_categoria: this.idCategoriaSeleccionada,
+    });
 
     if (!this.modalidad || !motivo || !this.idCategoriaSeleccionada) {
       console.warn('Faltan campos obligatorios');

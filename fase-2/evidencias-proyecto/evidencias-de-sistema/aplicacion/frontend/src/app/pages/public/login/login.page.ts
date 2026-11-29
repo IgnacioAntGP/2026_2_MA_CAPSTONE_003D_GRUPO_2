@@ -1,18 +1,10 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 
-import {
-  IonContent,
-  IonInput,
-  IonButton
-} from '@ionic/angular';
+import { IonContent, IonInput, IonButton } from '@ionic/angular';
 
 import { LoginService } from '../../../core/services/LoginService';
 
@@ -21,14 +13,12 @@ import { LoginService } from '../../../core/services/LoginService';
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [
-    FormsModule,
-    IonContent,
-    IonInput,
-    IonButton
-]
+  imports: [FormsModule, IonContent, IonInput, IonButton],
 })
 export class LoginPage implements OnInit {
+  private loginService = inject(LoginService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   correo: string = '';
   password: string = '';
@@ -36,78 +26,51 @@ export class LoginPage implements OnInit {
   cargando: boolean = false;
   errorLogin: string = '';
 
-  constructor(
-    private loginService: LoginService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
+  constructor() {}
 
-  ngOnInit() {
-
-  }
-
+  ngOnInit() {}
 
   ingresar() {
-
     if (this.cargando) {
       return;
     }
 
     this.errorLogin = '';
 
-    if (
-      !this.correo.trim() ||
-      !this.password
-    ) {
-
-      this.errorLogin =
-        'Debes ingresar correo y contraseña.';
+    if (!this.correo.trim() || !this.password) {
+      this.errorLogin = 'Debes ingresar correo y contraseña.';
 
       return;
     }
 
     this.cargando = true;
 
-    this.loginService
-      .login(
-        this.correo,
-        this.password
-      )
-      .subscribe({
+    this.loginService.login(this.correo, this.password).subscribe({
+      next: () => {
+        this.cargando = false;
 
-        next: () => {
+        this.correo = '';
+        this.password = '';
+        this.errorLogin = '';
 
-          this.cargando = false;
+        this.cdr.detectChanges();
 
-          this.correo = '';
-          this.password = '';
-          this.errorLogin = '';
+        this.router.navigate(['/comunidad']);
+      },
 
-          this.cdr.detectChanges();
+      error: (error: HttpErrorResponse) => {
+        this.cargando = false;
 
-          this.router.navigate([
-            '/comunidad'
-          ]);
-        },
+        this.errorLogin =
+          error.error?.error || 'No fue posible iniciar sesión. Intenta nuevamente.';
 
-        error: (
-          error: HttpErrorResponse
-        ) => {
+        this.password = '';
 
-          this.cargando = false;
-
-          this.errorLogin =
-            error.error?.error ||
-            'No fue posible iniciar sesión. Intenta nuevamente.';
-
-          this.password = '';
-
-          this.cdr.detectChanges();
-        }
-
-      });
-
+        this.cdr.detectChanges();
+      },
+    });
   }
-
 }
