@@ -13,7 +13,11 @@ const evaluacionAdapter = require('../adapters/evaluacion.adapter');
 const { ObtenerPerfilPublicoAyudanteResolveDTO } = require('../dtos/ayudante/ayudante.resolve.dto');
 
 class AyudanteService {
-  async obtenerPerfilPublico(id_usuario) {
+  async obtenerCorreosAdministradores() {
+    return usuarioAdapter.obtenerCorreosAdministradoresAsync();
+  }
+
+  async obtenerPerfilPublico(id_usuario, { incluirEvaluaciones = false } = {}) {
     // 1. Obtener datos propios del ayudante
     const ayudante = await ayudanteAdapter.obtenerPorUsuario(id_usuario);
 
@@ -38,9 +42,14 @@ class AyudanteService {
 
     const idsSolicitudes = solicitudes.map((solicitud) => solicitud.id_solicitud);
 
-    // 5. Obtener ayudantías finalizadas
-    const ayudantiasFinalizadas =
-      await ayudantiaAdapter.obtenerFinalizadasPorSolicitudes(idsSolicitudes);
+    // 5. Obtener ayudantías activas y finalizadas
+    const [
+      ayudantiasFinalizadas,
+      ayudantiasActivas
+    ] = await Promise.all([
+      ayudantiaAdapter.obtenerFinalizadasPorSolicitudes(idsSolicitudes),
+      ayudantiaAdapter.obtenerActivasPorSolicitudes(idsSolicitudes)
+    ]);
 
     // 6. Obtener evaluaciones asociadas
     const idsAyudantias = ayudantiasFinalizadas
@@ -68,8 +77,14 @@ class AyudanteService {
         : null;
 
     const estadisticas = {
+      ayudantias_activas:
+        ayudantiasActivas.length,
+
       ayudantias_finalizadas:
         ayudantiasFinalizadas.length,
+
+      puntos_reputacion:
+        Number(ayudante.puntos_reputacion ?? 0),
 
       total_evaluaciones:
         totalEvaluaciones,
@@ -83,7 +98,8 @@ class AyudanteService {
       ayudante,
       usuario,
       especialidades,
-      estadisticas
+      estadisticas,
+      evaluaciones: incluirEvaluaciones ? evaluaciones : []
     });
   }
 
@@ -99,7 +115,11 @@ class AyudanteService {
     // 2. Reutilizar la construcción del
     // perfil público para cada ayudante
     const perfiles = await Promise.all(
-      ayudantes.map((ayudante) => this.obtenerPerfilPublico(ayudante.id_usuario))
+      ayudantes.map((ayudante) =>
+        this.obtenerPerfilPublico(ayudante.id_usuario, {
+          incluirEvaluaciones: true
+        })
+      )
     );
 
     // 3. Excluir perfiles que ya no

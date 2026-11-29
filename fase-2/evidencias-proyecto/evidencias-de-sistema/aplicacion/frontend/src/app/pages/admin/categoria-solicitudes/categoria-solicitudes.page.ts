@@ -1,16 +1,7 @@
-import {
-  CategoriaSolicitud,
-  NuevaCategoriaSolicitud
-} from './../../../models/IFiltros';
+import { CategoriaSolicitud, NuevaCategoriaSolicitud } from '../../../models/ICategoriaSolicitud';
 
-import {
-  Component,
-  OnInit,
-  ChangeDetectorRef,
-  OnDestroy
-} from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
@@ -31,7 +22,8 @@ import {
   IonTitle,
   IonButtons,
   IonInput,
-  IonTextarea
+  IonTextarea,
+  IonCheckbox,
 } from '@ionic/angular';
 
 import { addIcons } from 'ionicons';
@@ -41,14 +33,11 @@ import {
   createOutline,
   checkmarkOutline,
   addOutline,
-  refreshOutline
+  refreshOutline,
 } from 'ionicons/icons';
-
-import { Subscription } from 'rxjs';
 
 import { AdministracionService } from '../../../core/services/AdministracionService';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
-
 
 @Component({
   selector: 'app-categoria-solicitudes',
@@ -56,10 +45,8 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
   styleUrls: ['./categoria-solicitudes.page.scss'],
   standalone: true,
   imports: [
-    CommonModule,
     FormsModule,
     RouterLink,
-
     IonContent,
     IonGrid,
     IonRow,
@@ -77,254 +64,191 @@ import { SideMenuComponent } from '../../../shared/components/side-menu/side-men
     IonButtons,
     IonInput,
     IonTextarea,
-
-    SideMenuComponent
-  ]
+    IonCheckbox,
+    SideMenuComponent,
+  ],
 })
-export class CategoriaSolicitudesPage
-  implements OnInit, OnDestroy {
+export class CategoriaSolicitudesPage implements OnInit {
+  private adminService = inject(AdministracionService);
+  private cdr = inject(ChangeDetectorRef);
 
   isModalOpen = false;
-
+  isCargandoCategorias = false;
+  isGuardando = false;
+  errorCategoria = '';
+  categoriaEditando: CategoriaSolicitud | null = null;
 
   nuevaCategoria = {
     nombre: '',
-    descripcion: ''
+    descripcion: '',
+    esEspecialidad: false,
   };
 
+  public categoriasSolicitud: CategoriaSolicitud[] = [];
 
-  public categoriasSolicitud:
-    CategoriaSolicitud[] = [];
+  filtroEstado: 'todos' | 'activas' | 'inactivas' = 'todos';
 
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-  private refrescoSubscription?: Subscription;
-
-
-  filtroEstado:
-    'todos' |
-    'activas' |
-    'inactivas' = 'todos';
-
-
-  constructor(
-    private adminService: AdministracionService,
-    private cdr: ChangeDetectorRef
-  ) {
-
+  constructor() {
     addIcons({
       trashOutline,
       createOutline,
       checkmarkOutline,
       addOutline,
-      refreshOutline
+      refreshOutline,
     });
-
   }
-
 
   ngOnInit() {
-
     this.refrescarCategorias();
-
   }
 
-
-  ngOnDestroy() {
-
-    this.refrescoSubscription?.unsubscribe();
-
-  }
-
-
-  filtrarPorEstado(
-    estado:
-      'todos' |
-      'activas' |
-      'inactivas'
-  ) {
-
+  filtrarPorEstado(estado: 'todos' | 'activas' | 'inactivas') {
     this.filtroEstado = estado;
-
   }
-
 
   refrescarCategorias() {
+    if (this.isCargandoCategorias) {
+      return;
+    }
 
-    this.adminService
-      .obtenerCategorias()
-      .subscribe({
+    this.isCargandoCategorias = true;
+    this.errorCategoria = '';
 
-        next: (
-          data: CategoriaSolicitud[]
-        ) => {
+    this.adminService.obtenerCategorias().subscribe({
+      next: (data: CategoriaSolicitud[]) => {
+        this.categoriasSolicitud = Array.isArray(data) ? [...data] : [];
+        this.isCargandoCategorias = false;
+        this.cdr.detectChanges();
+      },
 
-          this.categoriasSolicitud =
-            Array.isArray(data)
-              ? [...data]
-              : [];
-
-          this.cdr.markForCheck();
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error al refrescar las nuevas categorias:',
-            error
-          );
-
-        }
-
-      });
-
+      error: (error) => {
+        console.error('Error al refrescar las nuevas categorias:', error);
+        this.isCargandoCategorias = false;
+        this.errorCategoria = 'No fue posible cargar las categorías.';
+        this.cdr.detectChanges();
+      },
+    });
   }
-
 
   refrescarManual() {
-
-    this.adminService.obtenerCategorias();
-
+    this.refrescarCategorias();
+    this.cdr.detectChanges();
   }
 
-
-  get categoriasVisibles():
-    CategoriaSolicitud[] {
-
-    if (
-      this.filtroEstado === 'activas'
-    ) {
-
-      return this.categoriasSolicitud
-        .filter(c => c.esActivo);
-
+  get categoriasVisibles(): CategoriaSolicitud[] {
+    if (this.filtroEstado === 'activas') {
+      return this.categoriasSolicitud.filter((c) => c.esActivo);
     }
 
-
-    if (
-      this.filtroEstado === 'inactivas'
-    ) {
-
-      return this.categoriasSolicitud
-        .filter(c => !c.esActivo);
-
+    if (this.filtroEstado === 'inactivas') {
+      return this.categoriasSolicitud.filter((c) => !c.esActivo);
     }
-
 
     return this.categoriasSolicitud;
-
   }
 
-
-  editarCategoria(
-    cat: CategoriaSolicitud
-  ) {
-
-    console.log(
-      'Editar categoría:',
-      cat
-    );
-
+  editarCategoria(cat: CategoriaSolicitud) {
+    this.categoriaEditando = cat;
+    this.nuevaCategoria = {
+      nombre: cat.nombre,
+      descripcion: cat.descripcion,
+      esEspecialidad: cat.esEspecialidad,
+    };
+    this.errorCategoria = '';
+    this.isModalOpen = true;
   }
 
+  alternarEstadoCategoria(id: bigint) {
+    const categoria = this.categoriasSolicitud.find((c) => c.id_categoria === id);
 
-  alternarEstadoCategoria(
-    id: bigint
-  ) {
-
-    const categoria =
-      this.categoriasSolicitud.find(
-        c => c.id_categoria === id
-      );
-
-
-    if (categoria) {
-
-      categoria.esActivo =
-        !categoria.esActivo;
-
+    if (!categoria) {
+      return;
     }
 
+    this.errorCategoria = '';
+    this.adminService.cambiarEstadoCategoria(id, !categoria.esActivo).subscribe({
+      next: (categoriaActualizada) => {
+        this.reemplazarCategoria(categoriaActualizada);
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error al cambiar el estado de la categoría:', error);
+        this.errorCategoria = 'No fue posible cambiar el estado de la categoría.';
+        this.cdr.markForCheck();
+      },
+    });
   }
-
 
   crearNuevaCategoria() {
-
+    this.categoriaEditando = null;
     this.nuevaCategoria = {
       nombre: '',
-      descripcion: ''
+      descripcion: '',
+      esEspecialidad: false,
     };
+    this.errorCategoria = '';
 
     this.isModalOpen = true;
-
   }
-
 
   cerrarModal() {
-
     this.isModalOpen = false;
+    this.categoriaEditando = null;
+    this.errorCategoria = '';
 
     this.cdr.markForCheck();
-
   }
-
 
   guardarCategoria() {
+    const nombre = this.nuevaCategoria.nombre.trim();
 
-    const nombre =
-      this.nuevaCategoria.nombre.trim();
-
-    const descripcion =
-      this.nuevaCategoria.descripcion.trim();
-
+    const descripcion = this.nuevaCategoria.descripcion.trim();
 
     if (!nombre || !descripcion) {
-
       return;
-
     }
 
-
-    const payload:
-      NuevaCategoriaSolicitud = {
-
+    const payload: NuevaCategoriaSolicitud = {
       nombre,
-      descripcion
-
+      descripcion,
+      esEspecialidad: this.nuevaCategoria.esEspecialidad,
     };
 
+    this.isGuardando = true;
+    this.errorCategoria = '';
+    const guardado = this.categoriaEditando
+      ? this.adminService.actualizarCategoria(this.categoriaEditando.id_categoria, payload)
+      : this.adminService.crearCategoria(payload);
 
-    this.adminService
-      .crearCategoria(payload)
-      .subscribe({
-
-        next: (
-          categoriaCreada:
-            CategoriaSolicitud
-        ) => {
-
-          this.categoriasSolicitud = [
-            categoriaCreada,
-            ...this.categoriasSolicitud
-          ];
-
-          this.cerrarModal();
-
-          this.cdr.markForCheck();
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error al registrar la nueva categoría:',
-            error
-          );
-
+    guardado.subscribe({
+      next: (categoriaGuardada) => {
+        if (this.categoriaEditando) {
+          this.reemplazarCategoria(categoriaGuardada);
+        } else {
+          this.categoriasSolicitud = [categoriaGuardada, ...this.categoriasSolicitud];
         }
 
-      });
-
+        this.isGuardando = false;
+        this.cerrarModal();
+        this.cdr.markForCheck();
+      },
+      error: (error) => {
+        console.error('Error al guardar la categoría:', error);
+        this.isGuardando = false;
+        this.errorCategoria = 'No fue posible guardar la categoría.';
+        this.cdr.markForCheck();
+      },
+    });
   }
 
+  private reemplazarCategoria(categoriaActualizada: CategoriaSolicitud) {
+    this.categoriasSolicitud = this.categoriasSolicitud.map((categoria) =>
+      categoria.id_categoria === categoriaActualizada.id_categoria
+        ? categoriaActualizada
+        : categoria
+    );
+  }
 }

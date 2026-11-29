@@ -1,75 +1,86 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CategoriaSolicitud, NuevaCategoriaSolicitud } from '../../models/IFiltros';
-
-export interface AyudantesPorEspecialidad {
-  id_asignatura: number;
-  especialidad: string;
-  codigo: string | null;
-  total_ayudantes: number;
-}
-
-export interface EstadisticasAdministracion {
-  ayudantes_registrados: number;
-  consultas_activas: number;
-  ayudantias_finalizadas: number;
-  especialidades_cubiertas: number;
-  ayudantes_por_especialidad: AyudantesPorEspecialidad[];
-}
+import { CategoriaSolicitud, CategoriaSolicitudApiResponse, NuevaCategoriaSolicitud } from '../../models/ICategoriaSolicitud';
+import { EstadisticasAdministracion } from '../../models/IEstadisticasAdmin';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AdministracionService {
+  private http = inject(HttpClient);
+
   private apiUrl = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   obtenerCategorias(): Observable<CategoriaSolicitud[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/categorias-solicitud`).pipe(
-      map(items => items.map(cat => ({
-        id_categoria: BigInt(cat.id_categoria),
-        nombre: cat.nombre,
-        descripcion: cat.descripcion,
-        esActivo: cat.es_activo ?? cat.esActivo ?? true
-      })))
-    );
+    return this.http
+      .get<CategoriaSolicitudApiResponse[]>(`${this.apiUrl}/categorias-solicitud`)
+      .pipe(map((items) => items.map((categoria) => this.mapearCategoria(categoria))));
   }
 
   crearCategoria(payload: NuevaCategoriaSolicitud): Observable<CategoriaSolicitud> {
     const body = {
       nombre: payload.nombre,
       descripcion: payload.descripcion,
-      es_activo: payload.esActivo ?? true
+      es_activo: payload.esActivo ?? true,
+      es_especialidad: payload.esEspecialidad,
     };
 
-    return this.http.post<any>(`${this.apiUrl}/categorias-solicitud`, body).pipe(
-      map(res => {
-        const data = Array.isArray(res)
-          ? res[0]
-          : (res?.categoria || res?.data || res);
+    return this.http
+      .post<{ categoria: CategoriaSolicitudApiResponse }>(
+        `${this.apiUrl}/categorias-solicitud`,
+        body
+      )
+      .pipe(map((res) => this.mapearCategoria(res.categoria)));
+  }
 
-        const rawId = data?.id_categoria ?? data?.id;
+  actualizarCategoria(
+    idCategoria: bigint,
+    payload: Partial<Pick<NuevaCategoriaSolicitud, 'nombre' | 'descripcion' | 'esEspecialidad'>>
+  ): Observable<CategoriaSolicitud> {
+    const body: { nombre?: string; descripcion?: string; es_especialidad?: boolean } = {};
 
-        const idFinal = (rawId !== undefined && rawId !== null)
-          ? BigInt(rawId)
-          : BigInt(Date.now());
+    if (payload.nombre !== undefined) body.nombre = payload.nombre;
+    if (payload.descripcion !== undefined) body.descripcion = payload.descripcion;
+    if (payload.esEspecialidad !== undefined) body.es_especialidad = payload.esEspecialidad;
 
-        return {
-          id_categoria: idFinal,
-          nombre: data?.nombre || payload.nombre,
-          descripcion: data?.descripcion || payload.descripcion,
-          esActivo: data?.es_activo ?? data?.esActivo ?? true
-        };
-      })
-    );
+    return this.http
+      .patch<CategoriaSolicitudApiResponse>(
+        `${this.apiUrl}/categorias-solicitud/${idCategoria.toString()}`,
+        body
+      )
+      .pipe(map((categoria) => this.mapearCategoria(categoria)));
+  }
+
+  cambiarEstadoCategoria(
+    idCategoria: bigint,
+    esActivo: boolean
+  ): Observable<CategoriaSolicitud> {
+    return this.http
+      .patch<CategoriaSolicitudApiResponse>(
+        `${this.apiUrl}/categorias-solicitud/${idCategoria.toString()}/estado`,
+        { es_activo: esActivo }
+      )
+      .pipe(map((categoria) => this.mapearCategoria(categoria)));
   }
 
   obtenerEstadisticas(): Observable<EstadisticasAdministracion> {
-    return this.http.get<EstadisticasAdministracion>(
-      `${this.apiUrl}/administracion/estadisticas`
-    );
+    return this.http.get<EstadisticasAdministracion>(`${this.apiUrl}/administracion/estadisticas`);
+  }
+
+  private mapearCategoria(categoria: CategoriaSolicitudApiResponse): CategoriaSolicitud {
+    return {
+      id_categoria: BigInt(categoria.id_categoria),
+      nombre: categoria.nombre,
+      descripcion: categoria.descripcion ?? '',
+      esActivo: categoria.es_activo,
+      esEspecialidad: categoria.es_especialidad,
+    };
   }
 }

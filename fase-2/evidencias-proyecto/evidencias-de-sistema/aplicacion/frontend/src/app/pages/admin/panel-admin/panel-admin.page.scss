@@ -163,6 +163,13 @@ ion-content {
   line-height: 1.4;
 }
 
+.refresh-button {
+  margin-top: 14px;
+  --border-color: #{$primary};
+  --color: #{$primary};
+  text-transform: none;
+}
+
 
 /* =========================
    SECCIÓN

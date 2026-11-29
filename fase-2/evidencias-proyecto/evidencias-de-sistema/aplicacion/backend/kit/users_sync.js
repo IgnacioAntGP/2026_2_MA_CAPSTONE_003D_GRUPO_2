@@ -23,7 +23,7 @@ async function sincronizarUsuariosExistentes(passwordInicial = 'Temporal@123') {
     });
 
     if (authError) {
-      console.error(`No se pudo crear cuenta Auth para ${u.correo}: ${authError.message}`);
+      console.error(`No se pudo crear una cuenta de Auth: ${authError.message}`);
       continue;
     }
 
@@ -36,9 +36,7 @@ async function sincronizarUsuariosExistentes(passwordInicial = 'Temporal@123') {
       .eq('id_usuario', u.id_usuario);
 
     if (updateError) {
-      console.error(`Error vinculando UUID a id_usuario=${u.id_usuario}: ${updateError.message}`);
-    } else {
-      console.log(`OK -> ${u.correo} (id_usuario=${u.id_usuario}) vinculado a ${uuidAuth}`);
+      console.error(`Error vinculando la cuenta de Auth: ${updateError.message}`);
     }
   }
 }

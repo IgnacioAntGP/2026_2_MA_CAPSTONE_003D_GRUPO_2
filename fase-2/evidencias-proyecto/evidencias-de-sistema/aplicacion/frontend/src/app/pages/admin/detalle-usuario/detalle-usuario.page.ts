@@ -12,15 +12,7 @@ import type {
   UsuarioResponse
 } from '../../../models/IUsuario';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
-
-interface DatosUsuario {
-  nombre: string;
-  apellido: string;
-  rut: string;
-  email: string;
-  password: string;
-  roles: RolAsignableUsuario[];
-}
+import { DatosUsuario } from '../../../models/IUsuario';
 
 @Component({
   selector: 'app-detalle-usuario',

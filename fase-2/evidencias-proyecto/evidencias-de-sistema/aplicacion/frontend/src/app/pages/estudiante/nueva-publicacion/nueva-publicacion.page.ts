@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -28,13 +28,17 @@ import { LoginService } from '../../../core/services/LoginService';
     IonSelect,
     IonSelectOption,
     IonTextarea,
-    CommonModule,
     FormsModule,
     RouterLink,
     SideMenuComponent,
   ],
 })
-export class NuevaPublicacionPage implements OnInit {
+export class NuevaPublicacionPage {
+  private ticketService = inject(TicketService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private loginService = inject(LoginService);
+
   titulo = '';
   descripcion = '';
   idAsignatura: number | null = null;
@@ -42,14 +46,10 @@ export class NuevaPublicacionPage implements OnInit {
   // Temporal hasta implementar login real
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private ticketService: TicketService,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    private loginService: LoginService
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-  ngOnInit() {}
+  constructor() {}
 
   private obtenerIdUsuarioSession() {
     const idUsuario = this.loginService.obtenerIdUsuario();
@@ -83,9 +83,7 @@ export class NuevaPublicacionPage implements OnInit {
     };
 
     this.ticketService.crearConsulta(payload).subscribe({
-      next: (respuesta) => {
-        console.log('Consulta creada correctamente:', respuesta);
-
+      next: () => {
         this.titulo = '';
         this.descripcion = '';
         this.idAsignatura = null;

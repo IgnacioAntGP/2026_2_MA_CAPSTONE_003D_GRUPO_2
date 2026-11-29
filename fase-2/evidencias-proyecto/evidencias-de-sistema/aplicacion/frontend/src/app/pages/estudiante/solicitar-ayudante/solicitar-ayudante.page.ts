@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import {
   IonContent,
@@ -19,7 +19,7 @@ import { TicketService } from '../../../core/services/ConsultaService';
 import { LoginService } from '../../../core/services/LoginService';
 import { Consulta } from '../../../models/IConsulta';
 import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
-import { CategoriaSolicitud } from '../../../models/IFiltros';
+import { CategoriaSolicitud } from '../../../models/ICategoriaSolicitud';
 
 @Component({
   selector: 'app-solicitar-ayudante',
@@ -37,13 +37,18 @@ import { CategoriaSolicitud } from '../../../models/IFiltros';
     IonCardTitle,
     IonCardContent,
     IonChip,
-    CommonModule,
     FormsModule,
     RouterLink,
     SideMenuComponent,
   ],
 })
 export class SolicitarAyudantePage implements OnInit {
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private ticketService = inject(TicketService);
+  private loginService = inject(LoginService);
+  private cdr = inject(ChangeDetectorRef);
+
   categoria: CategoriaSolicitud[] = [];
 
   idCategoriaSeleccionada: string = '';
@@ -56,17 +61,15 @@ export class SolicitarAyudantePage implements OnInit {
 
   solicitudEnviada = false;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-    private ticketService: TicketService,
-    private loginService: LoginService,
-    private cdr: ChangeDetectorRef
-  ) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   get esPropietario(): boolean {
-    return !!this.consulta &&
-      Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario();
+    return (
+      !!this.consulta && Number(this.consulta.id_usuario) === this.loginService.obtenerIdUsuario()
+    );
   }
 
   ngOnInit() {
@@ -93,7 +96,6 @@ export class SolicitarAyudantePage implements OnInit {
 
         this.cdr.markForCheck();
 
-        console.log('Consulta para tutoría:', data);
       },
 
       error: (error) => {
@@ -109,14 +111,6 @@ export class SolicitarAyudantePage implements OnInit {
 
     const motivo = this.motivo.trim();
 
-    // 🔍 Agrega este log para inspeccionar el estado local antes de enviar
-      console.log('--- PAYLOAD EN FRONTEND ---', {
-        id_consulta: this.idConsulta,
-        modalidad: this.modalidad,
-        motivo: motivo,
-        id_categoria: this.idCategoriaSeleccionada
-      });
-
     if (!this.modalidad || !motivo || !this.idCategoriaSeleccionada) {
       console.warn('Faltan campos obligatorios');
 
@@ -131,9 +125,7 @@ export class SolicitarAyudantePage implements OnInit {
         Number(this.idCategoriaSeleccionada)
       )
       .subscribe({
-        next: (respuesta) => {
-          console.log('Solicitud de tutoría creada:', respuesta);
-
+        next: () => {
           this.solicitudEnviada = true;
 
           this.cdr.markForCheck();

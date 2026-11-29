@@ -1,20 +1,25 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { 
-  ICrearEspecialidadAsk, 
-  ICrearEspecialidadResolve, 
-  IObtenerEspecialidadesResolve 
+import {
+  ICrearEspecialidadAsk,
+  ICrearEspecialidadResolve,
+  IObtenerEspecialidadesResolve,
 } from '../../models/IEspecialidadAyudante';
 import { environment } from '../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EspecialidadService {
+  private http = inject(HttpClient);
+
   private apiUrl = `${environment.apiUrl}/especialidades`;
 
-  constructor(private http: HttpClient) {}
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {}
 
   // Crear una nueva especialización (conecta con CrearEspecialidadAskDTO y ResolveDTO)
   crearEspecialidad(data: ICrearEspecialidadAsk): Observable<ICrearEspecialidadResolve> {

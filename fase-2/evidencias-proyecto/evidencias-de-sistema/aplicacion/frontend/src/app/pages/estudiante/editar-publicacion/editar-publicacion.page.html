@@ -1,11 +1,7 @@
 <ion-content [fullscreen]="true">
-
   <div class="page-container">
-
     <header class="page-header">
-
       <div>
-
         <ion-button
           class="back-button"
           type="button"
@@ -15,47 +11,26 @@
           ← Volver a la consulta
         </ion-button>
 
-        <h1>
-          Editar publicación
-        </h1>
+        <h1>Editar publicación</h1>
 
-        <p>
-          Modifica el contenido de tu consulta.
-        </p>
-
+        <p>Modifica el contenido de tu consulta.</p>
       </div>
 
       <app-side-menu></app-side-menu>
-
     </header>
-
 
     @if (consulta && esPropietario) {
     <main class="page-card">
-
       <!-- TÍTULO -->
       <div class="form-group">
+        <label> Título </label>
 
-        <label>
-          Título
-        </label>
-
-        <ion-input
-          type="text"
-          fill="outline"
-          [(ngModel)]="titulo"
-        >
-        </ion-input>
-
+        <ion-input type="text" fill="outline" [(ngModel)]="titulo"> </ion-input>
       </div>
-
 
       <!-- ASIGNATURA -->
       <div class="form-group">
-
-        <label>
-          Asignatura
-        </label>
+        <label> Asignatura </label>
 
         <ion-select
           class="asignatura-select"
@@ -66,46 +41,25 @@
           }"
           [(ngModel)]="idAsignatura"
         >
-          <ion-select-option [value]="1">
-            Programación
-          </ion-select-option>
+          <ion-select-option [value]="1"> Programación </ion-select-option>
 
-          <ion-select-option [value]="2">
-            Bases de Datos
-          </ion-select-option>
+          <ion-select-option [value]="2"> Bases de Datos </ion-select-option>
 
-          <ion-select-option [value]="3">
-            Matemáticas
-          </ion-select-option>
+          <ion-select-option [value]="3"> Matemáticas </ion-select-option>
 
-          <ion-select-option [value]="4">
-            Ingeniería de Software
-          </ion-select-option>
+          <ion-select-option [value]="4"> Ingeniería de Software </ion-select-option>
         </ion-select>
-
       </div>
-
 
       <!-- DESCRIPCIÓN -->
       <div class="form-group">
+        <label> Describe tu duda </label>
 
-        <label>
-          Describe tu duda
-        </label>
-
-        <ion-textarea
-          fill="outline"
-          rows="7"
-          [(ngModel)]="descripcion"
-        >
-        </ion-textarea>
-
+        <ion-textarea fill="outline" rows="7" [(ngModel)]="descripcion"> </ion-textarea>
       </div>
-
 
       <!-- ACCIONES -->
       <div class="form-actions">
-
         <ion-button
           class="secondary-button"
           type="button"
@@ -115,16 +69,10 @@
           Cancelar
         </ion-button>
 
-        <ion-button
-          class="primary-button"
-          type="button"
-          (click)="guardarCambios()"
-        >
+        <ion-button class="primary-button" type="button" (click)="guardarCambios()">
           Guardar cambios
         </ion-button>
-
       </div>
-
     </main>
 
     } @else if (consulta) {
@@ -141,7 +89,5 @@
       </ion-button>
     </main>
     }
-
   </div>
-
 </ion-content>

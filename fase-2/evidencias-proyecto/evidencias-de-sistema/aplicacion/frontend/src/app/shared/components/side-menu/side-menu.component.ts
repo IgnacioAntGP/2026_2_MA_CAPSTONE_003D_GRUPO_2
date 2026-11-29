@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
@@ -25,14 +25,17 @@ import { NotificacionesComponent } from '../notificaciones/notificaciones.compon
   imports: [RouterLink, IonButton, IonIcon, NotificacionesComponent],
 })
 export class SideMenuComponent implements OnInit {
+  private loginService = inject(LoginService);
+  private router = inject(Router);
+
   menuAbierto = false;
   rolesUsuario: string[] = [];
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private loginService: LoginService,
-    private router: Router
-  ) {
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {
     addIcons({
       menuOutline,
       closeOutline,

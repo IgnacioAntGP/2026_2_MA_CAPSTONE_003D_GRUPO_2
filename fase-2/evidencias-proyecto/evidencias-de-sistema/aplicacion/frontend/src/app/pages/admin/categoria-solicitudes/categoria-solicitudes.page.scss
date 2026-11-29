@@ -9,8 +9,6 @@ $secondary: #246b6a;
 $secondary-soft: #e9f3f2;
 
 $background: #f7f6f2;
-$surface: #ffffff;
-
 $text-primary: #252321;
 $text-secondary: #6d6965;
 $text-muted: #96908a;
@@ -34,18 +32,6 @@ $danger-soft: #fff1f1;
 :host {
   display: block;
   width: 100%;
-}
-
-
-ion-content {
-  --background: #{$background};
-}
-
-
-.page-container {
-  min-height: 100%;
-
-  background: $background;
 }
 
 
@@ -188,7 +174,7 @@ ion-content {
 
     margin: 0;
 
-    --background: #{$surface};
+    --background: var(--app-color-white);
 
     --background-hover: #{$secondary-soft};
     --background-focused: #{$secondary-soft};
@@ -231,7 +217,17 @@ ion-content {
    ========================= */
 
 .botones-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.refresh-button {
+  margin-top: 14px;
+  --border-color: #{$primary};
+  --color: #{$primary};
+  text-transform: none;
 }
 
 
@@ -263,131 +259,6 @@ ion-content {
   ion-icon {
     font-size: 17px;
   }
-}
-
-
-/* =========================
-   TARJETA TABLA
-   ========================= */
-
-.tabla-card {
-  width: 100%;
-
-  margin: 0;
-
-  --background: #{$surface};
-
-  border: 1px solid #ddd7cf;
-  border-radius: 14px;
-
-  box-shadow:
-    0 3px 12px
-    rgba(37, 35, 33, 0.055);
-
-  ion-card-content {
-    padding: 0;
-  }
-}
-
-
-/* =========================
-   CONTENEDOR RESPONSIVE
-   ========================= */
-
-.tabla-responsive-container {
-  width: 100%;
-
-  overflow-x: auto;
-}
-
-
-/* =========================
-   GRID
-   ========================= */
-
-.tabla-custom {
-  min-width: 720px;
-
-  padding: 0;
-}
-
-
-/* =========================
-   CABECERA TABLA
-   ========================= */
-
-.tabla-header {
-  min-height: 50px;
-
-  padding: 0 12px;
-
-  background: #faf9f7;
-
-  border-bottom: 1px solid $border;
-
-  ion-col {
-    color: $text-muted;
-
-    font-size: 11px;
-    font-weight: 700;
-
-    text-transform: uppercase;
-
-    letter-spacing: 0.4px;
-  }
-}
-
-
-/* =========================
-   FILAS
-   ========================= */
-
-.tabla-fila {
-  min-height: 64px;
-
-  padding: 0 12px;
-
-  background: $surface;
-
-  border-bottom:
-    1px solid rgba(228, 223, 216, 0.75);
-
-  transition:
-    background 0.15s ease;
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  &:hover {
-    background: #fdfcfb;
-  }
-
-  ion-col {
-    color: $text-secondary;
-
-    font-size: 13px;
-    line-height: 1.45;
-  }
-}
-
-
-/* =========================
-   COLUMNAS
-   ========================= */
-
-.col-destacado {
-  color: $text-primary !important;
-
-  font-size: 14px !important;
-  font-weight: 700;
-}
-
-
-.col-descripcion {
-  color: $text-secondary !important;
-
-  font-size: 13px !important;
 }
 
 
@@ -560,7 +431,7 @@ ion-content {
    ========================= */
 
 .modal-toolbar {
-  --background: #{$surface};
+  --background: var(--app-color-white);
   --color: #{$text-primary};
 
   --border-color: #{$border};
@@ -673,7 +544,7 @@ ion-content {
 
   ion-input,
   ion-textarea {
-    --background: #{$surface};
+    --background: var(--app-color-white);
 
     --color: #{$text-primary};
 
@@ -734,7 +605,7 @@ ion-content {
 
   margin: 0;
 
-  --background: #{$surface};
+  --background: var(--app-color-white);
 
   --background-hover: #{$secondary-soft};
   --background-focused: #{$secondary-soft};
@@ -801,6 +672,9 @@ ion-content {
 
 
   .botones-acciones {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     width: 100%;
 
     ion-button {

@@ -1,9 +1,4 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit
-} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -16,23 +11,13 @@ import {
   IonCardContent,
   IonBadge,
   IonSpinner,
-  IonSearchbar
+  IonSearchbar,
 } from '@ionic/angular';
 
-import {
-  interval,
-  Subscription
-} from 'rxjs';
+import { AyudanteService } from '../../../core/services/AyudanteService';
 
-import {
-  AyudanteService,
-  PerfilPublicoAyudante
-} from '../../../core/services/AyudanteService';
-
-import {
-  SideMenuComponent
-} from '../../../shared/components/side-menu/side-menu.component';
-
+import { SideMenuComponent } from '../../../shared/components/side-menu/side-menu.component';
+import { PerfilPublicoAyudante } from '../../../models/IAyudante';
 
 @Component({
   selector: 'app-gestion-ayudantes',
@@ -50,11 +35,12 @@ import {
     CommonModule,
     FormsModule,
     RouterLink,
-    SideMenuComponent
-  ]
+    SideMenuComponent,
+  ],
 })
-export class GestionAyudantesPage
-  implements OnInit, OnDestroy {
+export class GestionAyudantesPage implements OnInit {
+  private ayudanteService = inject(AyudanteService);
+  private cdr = inject(ChangeDetectorRef);
 
   ayudantes: PerfilPublicoAyudante[] = [];
 
@@ -64,202 +50,91 @@ export class GestionAyudantesPage
 
   errorCarga: boolean = false;
 
-
-  private refrescoSubscription?: Subscription;
-
   private solicitudEnCurso: boolean = false;
 
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
 
-  constructor(
-    private ayudanteService: AyudanteService,
-    private cdr: ChangeDetectorRef
-  ) {}
-
+  constructor() {}
 
   ngOnInit(): void {
-
-    // Primera carga con indicador visual
-    this.cargarAyudantes(true);
-
-
-    // Actualización automática cada 5 segundos
-    this.refrescoSubscription =
-      interval(5000).subscribe(() => {
-
-        this.cargarAyudantes(false);
-
-      });
-
+    this.cargarAyudantes();
   }
 
-
-  cargarAyudantes(
-    mostrarCarga: boolean = true
-  ): void {
-
+  cargarAyudantes(): void {
     // Evita ejecutar una segunda consulta
     // si todavía existe una en curso.
     if (this.solicitudEnCurso) {
-
       return;
-
     }
-
 
     this.solicitudEnCurso = true;
 
+    this.cargando = true;
+    this.errorCarga = false;
+    this.cdr.detectChanges();
 
-    if (mostrarCarga) {
+    this.ayudanteService.obtenerTodos().subscribe({
+      next: (data) => {
+        this.ayudantes = [...data];
 
-      this.cargando = true;
-      this.errorCarga = false;
+        this.cargando = false;
+        this.errorCarga = false;
+        this.solicitudEnCurso = false;
 
-    }
+        this.cdr.detectChanges();
+      },
 
+      error: (error) => {
+        console.error('Error al cargar ayudantes:', error);
 
-    this.ayudanteService
-      .obtenerTodos()
-      .subscribe({
+        this.ayudantes = [];
+        this.errorCarga = true;
+        this.cargando = false;
 
-        next: (data) => {
+        this.solicitudEnCurso = false;
 
-          this.ayudantes = [...data];
-
-          this.cargando = false;
-          this.errorCarga = false;
-          this.solicitudEnCurso = false;
-
-          this.cdr.detectChanges();
-
-        },
-
-        error: (error) => {
-
-          console.error(
-            'Error al cargar ayudantes:',
-            error
-          );
-
-
-          // Solo mostramos el estado de error
-          // cuando corresponde a una carga visible.
-          // Si falla un refresco automático,
-          // conservamos la información anterior.
-          if (mostrarCarga) {
-
-            this.ayudantes = [];
-            this.errorCarga = true;
-            this.cargando = false;
-
-          }
-
-
-          this.solicitudEnCurso = false;
-
-          this.cdr.detectChanges();
-
-        }
-
-      });
-
+        this.cdr.detectChanges();
+      },
+    });
   }
 
-
-  get ayudantesFiltrados():
-    PerfilPublicoAyudante[] {
-
-    const termino =
-      this.normalizarTexto(
-        this.busqueda
-      );
-
+  get ayudantesFiltrados(): PerfilPublicoAyudante[] {
+    const termino = this.normalizarTexto(this.busqueda);
 
     if (!termino) {
-
       return this.ayudantes;
-
     }
 
+    return this.ayudantes.filter((ayudante) => {
+      const nombreCompleto = this.normalizarTexto(`${ayudante.nombre} ${ayudante.apellido}`);
 
-    return this.ayudantes.filter(
-      (ayudante) => {
+      const carrera = this.normalizarTexto(ayudante.carrera ?? '');
 
-        const nombreCompleto =
-          this.normalizarTexto(
-            `${ayudante.nombre} ${ayudante.apellido}`
-          );
+      const institucion = this.normalizarTexto(ayudante.institucion ?? '');
 
+      const coincideEspecialidad = ayudante.especialidades.some((especialidad) => {
+        const asignatura = this.normalizarTexto(especialidad.asignatura ?? '');
 
-        const carrera =
-          this.normalizarTexto(
-            ayudante.carrera ?? ''
-          );
+        const codigo = this.normalizarTexto(especialidad.codigo ?? '');
 
+        return asignatura.includes(termino) || codigo.includes(termino);
+      });
 
-        const institucion =
-          this.normalizarTexto(
-            ayudante.institucion ?? ''
-          );
-
-
-        const coincideEspecialidad =
-          ayudante.especialidades.some(
-            (especialidad) => {
-
-              const asignatura =
-                this.normalizarTexto(
-                  especialidad.asignatura ?? ''
-                );
-
-
-              const codigo =
-                this.normalizarTexto(
-                  especialidad.codigo ?? ''
-                );
-
-
-              return (
-                asignatura.includes(termino) ||
-                codigo.includes(termino)
-              );
-
-            }
-          );
-
-
-        return (
-          nombreCompleto.includes(termino) ||
-          carrera.includes(termino) ||
-          institucion.includes(termino) ||
-          coincideEspecialidad
-        );
-
-      }
-    );
-
+      return (
+        nombreCompleto.includes(termino) ||
+        carrera.includes(termino) ||
+        institucion.includes(termino) ||
+        coincideEspecialidad
+      );
+    });
   }
 
-
-  private normalizarTexto(
-    valor: string
-  ): string {
-
+  private normalizarTexto(valor: string): string {
     return valor
       .toLowerCase()
       .normalize('NFD')
-      .replace(
-        /[\u0300-\u036f]/g,
-        ''
-      )
+      .replace(/[\u0300-\u036f]/g, '')
       .trim();
-
   }
-
-
-  ngOnDestroy(): void {
-
-    this.refrescoSubscription?.unsubscribe();
-
-  }
-
 }

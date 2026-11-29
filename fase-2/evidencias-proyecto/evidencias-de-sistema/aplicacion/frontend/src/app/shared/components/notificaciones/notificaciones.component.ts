@@ -1,14 +1,15 @@
-import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { IonButton, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { closeOutline, notificationsOutline, starOutline } from 'ionicons/icons';
 import { finalize, take, timeout } from 'rxjs';
-import { AyudanteService, PerfilPublicoAyudante } from '../../../core/services/AyudanteService';
+import { AyudanteService } from '../../../core/services/AyudanteService';
 import { AyudantiaService } from '../../../core/services/AyudantiaService';
 import { LoginService } from '../../../core/services/LoginService';
 import { Notificacion, NotificacionService } from '../../../core/services/NotificacionService';
+import { PerfilPublicoAyudante } from '../../../models/IAyudante';
 
 @Component({
   selector: 'app-notificaciones',
@@ -18,6 +19,13 @@ import { Notificacion, NotificacionService } from '../../../core/services/Notifi
   imports: [CommonModule, IonButton, IonIcon],
 })
 export class NotificacionesComponent implements OnInit {
+  private notificacionService = inject(NotificacionService);
+  private ayudanteService = inject(AyudanteService);
+  private ayudantiaService = inject(AyudantiaService);
+  private loginService = inject(LoginService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
   @Output() panelOpened = new EventEmitter<void>();
 
   notificacionesAbiertas = false;
@@ -34,14 +42,10 @@ export class NotificacionesComponent implements OnInit {
   errorDecision = false;
   idUsuarioActual: number | null = null;
 
-  constructor(
-    private notificacionService: NotificacionService,
-    private ayudanteService: AyudanteService,
-    private ayudantiaService: AyudantiaService,
-    private loginService: LoginService,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {
+  /** Inserted by Angular inject() migration for backwards compatibility */
+  constructor(...args: unknown[]);
+
+  constructor() {
     addIcons({ closeOutline, notificationsOutline, starOutline });
   }
 
@@ -154,9 +158,7 @@ export class NotificacionesComponent implements OnInit {
       const idAyudantia = notificacion.solicitud?.ayudantia?.id_ayudantia;
 
       if (!idAyudantia) {
-        console.error(
-          'La notificación de ayudantía finalizada no tiene una ayudantía asociada.'
-        );
+        console.error('La notificación de ayudantía finalizada no tiene una ayudantía asociada.');
         return;
       }
 
