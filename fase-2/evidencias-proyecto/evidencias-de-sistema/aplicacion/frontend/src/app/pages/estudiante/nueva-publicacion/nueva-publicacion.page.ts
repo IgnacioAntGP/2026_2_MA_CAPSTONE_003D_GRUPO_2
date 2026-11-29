@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import {
@@ -33,7 +33,7 @@ import { LoginService } from '../../../core/services/LoginService';
     SideMenuComponent,
   ],
 })
-export class NuevaPublicacionPage implements OnInit {
+export class NuevaPublicacionPage {
   private ticketService = inject(TicketService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -50,8 +50,6 @@ export class NuevaPublicacionPage implements OnInit {
   constructor(...args: unknown[]);
 
   constructor() {}
-
-  ngOnInit() {}
 
   private obtenerIdUsuarioSession() {
     const idUsuario = this.loginService.obtenerIdUsuario();

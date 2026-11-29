@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -15,7 +15,7 @@ import { LoginService } from '../../../core/services/LoginService';
   standalone: true,
   imports: [FormsModule, IonContent, IonInput, IonButton],
 })
-export class LoginPage implements OnInit {
+export class LoginPage {
   private loginService = inject(LoginService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -30,8 +30,6 @@ export class LoginPage implements OnInit {
   constructor(...args: unknown[]);
 
   constructor() {}
-
-  ngOnInit() {}
 
   ingresar() {
     if (this.cargando) {
