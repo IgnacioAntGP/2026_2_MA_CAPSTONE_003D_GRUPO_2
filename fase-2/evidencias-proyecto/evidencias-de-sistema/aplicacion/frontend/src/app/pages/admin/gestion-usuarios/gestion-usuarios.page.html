@@ -1,6 +1,6 @@
-<ion-content [fullscreen]="true">
-  <div class="page-content page-large">
-    <main class="page-container">
+<ion-content class="app-page-content" [fullscreen]="true">
+  <div class="page-container">
+    <main class="page-content page-wide">
       <header class="admin-welcome">
         <div>
           <ion-button type="button" fill="clear" class="back-button" routerLink="/panel-admin">
@@ -14,8 +14,22 @@
 
       <div class="tabla-toolbar">
         <div class="botones-acciones">
-          <ion-button type="button" class="primary-button" routerLink="/detalle-usuario">
+          <ion-button
+            type="button"
+            fill="solid"
+            class="primary-button"
+            routerLink="/detalle-usuario"
+          >
             + Nuevo usuario
+          </ion-button>
+          <ion-button
+            type="button"
+            fill="outline"
+            class="refresh-button"
+            [disabled]="cargandoUsuarios"
+            (click)="cargarUsuarios()"
+          >
+            {{ cargandoUsuarios ? 'Actualizando...' : 'Actualizar' }}
           </ion-button>
         </div>
       </div>

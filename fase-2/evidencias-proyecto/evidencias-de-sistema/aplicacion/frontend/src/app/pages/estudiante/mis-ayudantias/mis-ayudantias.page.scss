@@ -8,9 +8,6 @@ $primary-soft: #fbede8;
 $secondary: #246b6a;
 $secondary-soft: #e9f3f2;
 
-$background: #f7f6f2;
-$surface: #ffffff;
-
 $text-primary: #252321;
 $text-secondary: #6d6965;
 $text-muted: #96908a;
@@ -22,91 +19,6 @@ $success-soft: #edf7f1;
 
 $danger: #c24141;
 $danger-soft: #fff1f1;
-
-
-/* =========================
-   FONDO
-   ========================= */
-
-ion-content {
-  --background: #{$background};
-}
-
-.page-container {
-  background: $background;
-}
-
-
-/* =========================
-   ENCABEZADO
-   ========================= */
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-
-  gap: 20px;
-
-  > div {
-    flex: 1;
-    min-width: 0;
-  }
-
-  app-side-menu {
-    flex-shrink: 0;
-  }
-
-  h1 {
-    margin: 0 0 6px;
-
-    color: $text-primary;
-
-    font-size: 30px;
-    font-weight: 700;
-
-    letter-spacing: -0.4px;
-  }
-
-  p {
-    margin: 0;
-
-    color: $text-secondary;
-
-    font-size: 15px;
-    line-height: 1.5;
-  }
-}
-
-
-/* =========================
-   VOLVER
-   ========================= */
-
-.back-button {
-  height: auto;
-
-  margin: 0 0 18px;
-
-  --background: transparent;
-
-  --background-hover: #{$primary-soft};
-  --background-focused: #{$primary-soft};
-  --background-activated: #{$primary-soft};
-
-  --color: #{$primary};
-
-  --ripple-color:
-    rgba(201, 79, 50, 0.12);
-
-  --padding-start: 0;
-  --padding-end: 0;
-
-  font-size: 14px;
-  font-weight: 600;
-
-  text-transform: none;
-}
 
 
 /* =========================
@@ -130,7 +42,7 @@ ion-content {
 
   margin: 0;
 
-  --background: #{$surface};
+  --background: var(--app-color-white);
 
   border: 1px solid $border;
   border-radius: 12px;
@@ -410,7 +322,7 @@ ion-content {
 
 /* Rechazar ayudante */
 .tutoria-actions ion-button:last-child {
-  --background: #{$surface};
+  --background: var(--app-color-white);
 
   --background-hover: #{$danger-soft};
   --background-focused: #{$danger-soft};
@@ -496,15 +408,6 @@ ion-content {
    ========================= */
 
 @media (max-width: 600px) {
-
-  .page-header {
-
-    h1 {
-      font-size: 27px;
-    }
-
-  }
-
 
   .tutoria-card {
 

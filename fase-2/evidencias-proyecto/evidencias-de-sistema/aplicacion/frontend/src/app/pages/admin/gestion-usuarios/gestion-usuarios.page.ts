@@ -20,7 +20,7 @@ import { IonButton, IonContent } from '@ionic/angular';
 })
 export class GestionUsuariosPage implements OnInit {
   usuarios: Usuario[] = [];
-  cargandoUsuarios = true;
+  cargandoUsuarios = false;
   usuarioEnProceso: number | null = null;
   errorCarga = '';
   errorAccion = '';
@@ -33,8 +33,13 @@ export class GestionUsuariosPage implements OnInit {
   }
 
   cargarUsuarios(): void {
+    if (this.cargandoUsuarios) {
+      return;
+    }
+
     this.cargandoUsuarios = true;
     this.errorCarga = '';
+    this.cdr.detectChanges();
 
     this.usuarioService
       .listarUsuarios()
